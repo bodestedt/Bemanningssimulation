@@ -1,0 +1,25 @@
+table qry_studentfil
+	lineageTag: 7c70468d-0b95-4c42-ac70-1552d8560d3b
+
+	column qry_studentfil
+		dataType: double
+		lineageTag: 33576e32-0af2-49da-8150-8db4192f2737
+		summarizeBy: sum
+		sourceColumn: qry_studentfil
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition qry_studentfil = m
+		mode: import
+		source =
+				let
+				    Källa = Använd_Separat_Studentfil
+				in
+				    Källa
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Number
+

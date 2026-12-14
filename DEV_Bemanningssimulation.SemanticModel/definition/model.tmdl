@@ -1,0 +1,41 @@
+model Model
+	culture: sv-SE
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: sv-SE
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup Import_mallar
+
+	annotation PBI_QueryGroupOrder = 0
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["fxt_Measures","VP_Frånvaroprognos","TK_Aktivitetstilldelning","TK_Ref_Aktivitetstilldelning","TK_Aktuell_Frånvaro","TK_Frånvaro_Import","behovsmallar","M_Calendar","Itopp_Alla_Arbetsmoment","Itopp_Historie","SC_bokning","dim_activity","dim_SC_avdelning","Använd_Separat_Studentfil","TimeKey_Historisk_Aktiovitetstilldelning","Filnamn_Veckoplanering","Folder_Veckoplanering","Filnamn_Mall_vs_Verklig","Folder_Mall","Aktuell_Frånvaro_börjar_med","KalenderStart","KalenderSlut","SharepointSite","Sökväg_Itopp_SP_ArbMom","Antal_Veckor_Tillbakablick_Behov","TK_Schemadata","fnGetBufferedWorkbook","fnGetBufferredSharepoint_WB","fnRemoveLeadingMinus","fn_mallar","Veckoplanering_Source","Source_MallvsVerklig","x_VP_Dagsvolymer","qry_studentfil"]
+
+annotation PBI_ProTooling = ["DaxQueryView_Desktop","TMDLView_Desktop","DevMode"]
+
+ref table fxt_Calendar
+ref table TK_Aktivitetstilldelning
+ref table DateTableTemplate_c4e2560b-fb35-452b-9479-dad16e3b2a1e
+ref table TK_Ref_Aktivitetstilldelning
+ref table dim_activity
+ref table M_Calendar
+ref table behovsmallar
+ref table fxt_Measures
+ref table SC_bokning
+ref table dim_SC_avdelning
+ref table Veckoplanering_Source
+ref table Source_MallvsVerklig
+ref table dim_Avdelning_Simulation
+ref table Itopp_Alla_Arbetsmoment
+ref table VP_Frånvaroprognos
+ref table TK_Aktuell_Frånvaro
+ref table qry_studentfil
+ref table Itopp_Historie
+ref table TK_Frånvaro_Import
+ref table LocalDateTable_24295acb-962d-4593-aead-e2e0a0f7fa22
+
+ref cultureInfo sv-SE
+

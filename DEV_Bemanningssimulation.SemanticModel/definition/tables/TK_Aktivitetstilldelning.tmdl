@@ -1,0 +1,177 @@
+table TK_Aktivitetstilldelning
+	lineageTag: 8c27028e-a8e3-46eb-811c-a78b9b851b1a
+
+	column Datum
+		dataType: dateTime
+		formatString: yy-mm-dd
+		lineageTag: a0b2604d-acbe-458d-9f2a-97fcebf0081c
+		summarizeBy: none
+		sourceColumn: Datum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Anställningsnummer
+		dataType: int64
+		formatString: 0
+		lineageTag: d18f5dc8-69b1-4ca2-8602-634f86b27b2d
+		summarizeBy: sum
+		sourceColumn: Anställningsnummer
+
+		annotation SummarizationSetBy = Automatic
+
+	column Aktivitet
+		dataType: string
+		lineageTag: 47b483ca-6a3b-47de-b44c-317f7436e344
+		summarizeBy: none
+		sourceColumn: Aktivitet
+
+		annotation SummarizationSetBy = Automatic
+
+	column Starttid
+		dataType: string
+		lineageTag: b86545a1-5c6a-4163-b115-6cde3f65be78
+		summarizeBy: none
+		sourceColumn: Starttid
+
+		annotation SummarizationSetBy = Automatic
+
+	column slutklockslag
+		dataType: string
+		lineageTag: 8d249932-6502-4353-ac95-4962078fd3dc
+		summarizeBy: none
+		sourceColumn: slutklockslag
+
+		annotation SummarizationSetBy = Automatic
+
+	column bruttolängd
+		dataType: double
+		lineageTag: f6c86956-1fcb-4c11-9bca-0f2256c2dcc3
+		summarizeBy: sum
+		sourceColumn: bruttolängd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column nettolängd
+		dataType: double
+		lineageTag: f857def5-952a-43f4-98df-fd5ade14a026
+		summarizeBy: sum
+		sourceColumn: nettolängd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Närvaroprofil
+		dataType: int64
+		formatString: 0
+		lineageTag: faf727b9-b511-4073-ad81-c6ed7f511b95
+		summarizeBy: sum
+		sourceColumn: Närvaroprofil
+
+		annotation SummarizationSetBy = Automatic
+
+	column FileName
+		dataType: string
+		lineageTag: b62b8428-8080-46a9-951b-95339959ac21
+		summarizeBy: none
+		sourceColumn: FileName
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'TK Export Time'
+		dataType: string
+		lineageTag: a59da253-6106-4978-a5ff-dbb55ee505db
+		summarizeBy: none
+		sourceColumn: TK Export Time
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Aktuell Schemaexport'
+		dataType: string
+		lineageTag: 382a3886-8283-4d00-8d86-f1893b96d23c
+		summarizeBy: none
+		sourceColumn: Aktuell Schemaexport
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Veckoschema: nummer'
+		dataType: string
+		lineageTag: adbfe7d5-98ff-4953-86a9-7981b66b46f1
+		summarizeBy: none
+		sourceColumn: Veckoschema: nummer
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Veckoschema: namn'
+		dataType: string
+		lineageTag: 7adc7230-19eb-4d6a-9649-c81f102b0a11
+		summarizeBy: none
+		sourceColumn: Veckoschema: namn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Avdelning
+		dataType: string
+		lineageTag: 7a558661-3686-42b5-a7b4-500681b363ab
+		summarizeBy: none
+		sourceColumn: Avdelning
+
+		annotation SummarizationSetBy = Automatic
+
+	column Activity_Clean
+		dataType: string
+		lineageTag: e18b9be0-0347-45ad-975a-9c3a537d061c
+		summarizeBy: none
+		sourceColumn: Activity_Clean
+
+		annotation SummarizationSetBy = Automatic
+
+	column Anställningsform
+		dataType: string
+		lineageTag: 8e98fb1b-4fc4-44f0-93cd-562a846503dd
+		summarizeBy: none
+		sourceColumn: Anställningsform
+
+		annotation SummarizationSetBy = Automatic
+
+	partition TK_Aktivitetstilldelning = m
+		mode: import
+		source =
+				let
+				    Källa = SharePoint.Files("https://icacorp.sharepoint.com/sites/GRP-FlodesoptimeringHelsingborg/", [ApiVersion = 15]),
+				    FilterFolder = Table.SelectRows(Källa, each Text.Contains([Folder Path], "/Shared Documents/Robotkonto/TK/DE Helsingborg/TK_aktivitetsrapport/")),
+				    FilterName = Table.SelectRows(FilterFolder, each Text.Contains([Name], "Aktivitetsrapport_")),
+				    FilterType = Table.SelectRows(FilterName, each [Extension] = ".xlsx"),
+				    SortNewest = Table.Sort(FilterType, {{"Date modified", Order.Descending}}),
+				    NewestOnly = Table.FirstN(SortNewest, 1),
+				    FileCreatedDate = NewestOnly{0}[Date created],
+				    FileModifiedDate = NewestOnly{0}[Date modified],
+				    FileName = NewestOnly{0}[Name],
+				    FileBinary = NewestOnly{0}[Content],
+				    ExcelData = Excel.Workbook(FileBinary, null, true),
+				    ReportData_Table = ExcelData{[Item="ReportData",Kind="Table"]}[Data],
+				    tk_aktivitetstilldelning = Table.TransformColumnTypes(ReportData_Table,{{"Datum", type date}, {"Anställningsnummer", Int64.Type}, {"Aktivitetstilldelning: namn", type text}, {"Aktivitetstilldelning: startklockslag", type text}, {"Aktivitetstilldelning: slutklockslag", type text}, {"Aktivitetstilldelning: bruttolängd", type number}, {"Aktivitetstilldelning: nettolängd", type number}, {"Närvaroprofil: nummer", Int64.Type}})
+				    , tk_aktivitetstilldelning2 = Table.AddColumn(tk_aktivitetstilldelning, "Activity_Clean", each fnRemoveLeadingMinus([#"Aktivitetstilldelning: namn"]), type text)
+				    , Omdöpta_kolumner2 = Table.RenameColumns(tk_aktivitetstilldelning2,{{"Aktivitetstilldelning: namn", "Aktivitet"}, {"Aktivitetstilldelning: startklockslag", "Startklockslag"}, {"Aktivitetstilldelning: slutklockslag", "slutklockslag"}, {"Aktivitetstilldelning: bruttolängd", "bruttolängd"}, {"Aktivitetstilldelning: nettolängd", "nettolängd"}, {"Närvaroprofil: nummer", "Närvaroprofil"}})
+				    , AddCreatedDate = Table.AddColumn(Omdöpta_kolumner2,"TK Export Time",each FileModifiedDate,type datetime)
+				    , AddFileName =Table.AddColumn(AddCreatedDate,"FileName",each FileName,type text)
+				    , Add_Fil_o_Datum = Table.AddColumn(AddFileName, "Aktuell Schemaexport", each Text.From([TK Export Time])&" --- "&  [FileName])
+				    , add_Konsult = Table.AddColumn(Add_Fil_o_Datum, "Konsult", each [Anställningsnummer]>=78000 and [Anställningsnummer]<79000, Logical.Type)
+				    , add_anställingsform = Table.AddColumn(add_Konsult, "Anställningsform", each if [Konsult] then "Konsult" else "ICA")
+				    , rem_Konsult = Table.RemoveColumns(add_anställingsform, {"Konsult"}),
+				    #"Omdöpta kolumner" = Table.RenameColumns(rem_Konsult,{{"Startklockslag", "Starttid"}})
+				in
+				    #"Omdöpta kolumner"
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Table
+

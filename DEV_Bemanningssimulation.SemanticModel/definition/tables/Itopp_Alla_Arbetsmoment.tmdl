@@ -1,0 +1,199 @@
+table Itopp_Alla_Arbetsmoment
+	lineageTag: c3595b4f-668e-4504-9ef4-9caf94304bfa
+
+	column LE
+		dataType: int64
+		formatString: 0
+		lineageTag: be536128-042b-4d65-bdce-0d248c60e1d2
+		summarizeBy: sum
+		sourceColumn: LE
+
+		annotation SummarizationSetBy = Automatic
+
+	column Datum
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: f3234b2d-ba33-4557-a848-29e7620d7500
+		summarizeBy: none
+		sourceColumn: Datum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Tid
+		dataType: string
+		lineageTag: 5ea84449-de13-4ae5-8dfe-3085795af651
+		summarizeBy: none
+		sourceColumn: Tid
+
+		annotation SummarizationSetBy = Automatic
+
+	column Planerade_timmar
+		dataType: double
+		lineageTag: 6fab49a2-1701-427f-94aa-207640615031
+		summarizeBy: sum
+		sourceColumn: Planerade_timmar
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column veckoschema
+		dataType: string
+		lineageTag: 6e8912ac-681f-4aa3-b680-0817cb76f8d6
+		summarizeBy: none
+		sourceColumn: veckoschema
+
+		annotation SummarizationSetBy = Automatic
+
+	column startklockslag
+		dataType: string
+		lineageTag: ef6d7a15-a950-45ae-a2c5-6fd8639a3cdc
+		summarizeBy: none
+		sourceColumn: startklockslag
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ITOPP Export'
+		dataType: string
+		lineageTag: 25dc37a6-05c3-4ec9-9411-5245caae51e1
+		summarizeBy: none
+		sourceColumn: ITOPP Export
+
+		annotation SummarizationSetBy = Automatic
+
+	column TK-Aktivitet
+		dataType: string
+		lineageTag: bf8ed53c-df63-488b-be49-a3d8bcd30c83
+		summarizeBy: none
+		sourceColumn: TK-Aktivitet
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Itopp_Alla_Arbetsmoment = m
+		mode: import
+		source = ```
+				let
+				    Itopp_Alla_Arbetsmoment = let
+				    Källa = SharePoint.Files("https://icacorp.sharepoint.com/sites/GRP-FlodesoptimeringHelsingborg/", [ApiVersion = 15])
+				
+				    , FilterFolder = Table.SelectRows(Källa, each Text.Contains([Folder Path], "/Shared Documents/Robotkonto/ITOPP/DE Helsingborg/Arbetsmoment/"))
+				    , FilteredFiles =
+				        Table.SelectRows(FilterFolder,each Text.StartsWith([Name], "Alla_Arbetsmoment")and Text.Lower([Extension]) = ".csv")
+				
+				    , Result =
+				        if Table.IsEmpty(FilteredFiles) then
+				            #table(
+				                type table[
+				                    LE = Int64.Type,
+				                    Namn = text,
+				                    Datum = date,
+				                    Tid = text,
+				                    Behovstimmar_max = number,
+				                    Behovstimmar_min = number,
+				                    Behovsvolym_max = number,
+				                    Behovsvolym_min = number,
+				                    Planerade_timmar = number,
+				                    Arbete_gjort_timmar = number,
+				                    Arbete_gjort_volym = number,
+				                    Planerad_hastighet = number,
+				                    Faktisk_hastighet = number,
+				                    Ackumulerad_volym = number
+				                ],
+				                {}
+				            )
+				        else
+				            let
+				                LatestFile =
+				                    Table.First(
+				                        Table.Sort(
+				                            FilteredFiles,
+				                            {{"Date modified", Order.Descending}}
+				                        )
+				                    )
+				                    , FileName = LatestFile[Name]
+				                    , FileModifiedDate = LatestFile[Date modified]
+				                    , Source =
+				                        Csv.Document(
+				                            LatestFile[Content],
+				                            [
+				                                Delimiter = ";",
+				                                Columns = 15,
+				                                Encoding = 1252,
+				                                QuoteStyle = QuoteStyle.None
+				                            ]
+				                        ),
+				
+				                    PromotedHeaders =
+				                        Table.PromoteHeaders(
+				                            Source,
+				                            [PromoteAllScalars = true]
+				                        ),
+				
+				                    ChangedType_2 =
+				                        Table.TransformColumnTypes(
+				                            PromotedHeaders,
+				                            {
+				                                {"LE", Int64.Type},
+				                                {"Namn", type text},
+				                                {"Datum", type date},
+				                                {"Tid", type text},
+				                                {"Behovstimmar_max", type number},
+				                                {"Behovstimmar_min", type number},
+				                                {"Behovsvolym_max", type number},
+				                                {"Behovsvolym_min", type number},
+				                                {"Planerade_timmar", type number},
+				                                {"Arbete_gjort_timmar", type number},
+				                                {"Arbete_gjort_volym", type number},
+				                                {"Planerad_hastighet", type number},
+				                                {"Faktisk_hastighet", type number},
+				                                {"Ackumulerad_volym", type number}
+				                            },
+				                            "sv-SE"
+				                        )
+				                    , FirstDate = List.Min(ChangedType_2[Datum])
+				                    , WeekStart = Date.StartOfWeek(FirstDate, Day.Monday)
+				                    , MissingDates = List.Dates(WeekStart,Duration.Days(FirstDate - WeekStart),#duration(1,0,0,0))
+				
+				                    , MissingRows = Table.FromRecords(
+				                        List.Combine(
+				                            List.Transform(
+				                                MissingDates,
+				                                each {
+				                                    [Datum = _, Namn = "fof f&g exp", Planerade_timmar = 1, LE = 11, Tid = "00:00"],
+				                                    [Datum = _, Namn = "frys exp", Planerade_timmar = 1, LE = 11, Tid = "00:00"],
+				                                    [Datum = _, Namn = "blommor exp", Planerade_timmar = 1, LE = 11, Tid = "00:00"]
+				                                }
+				                            )
+				                        )
+				                    )
+				                    , AppendedRows = Table.Combine({MissingRows, ChangedType_2})
+				
+				                    , ChangedType = Table.AddColumn(AppendedRows, "ITOPP Export", each DateTime.ToText(FileModifiedDate, "yyyy-MM-dd HH:mm") & " - " & FileName , type text)
+				                    
+				
+				            in
+				                ChangedType
+				        , change_names = Table.RenameColumns(Result, {{"Namn","TK-Aktivitet"}})
+				        , res1 = Table.TransformColumns(change_names, {{"TK-Aktivitet", each fnRemoveLeadingMinus(_), type text}})
+				        , res2  = Table.AddColumn(res1, "veckoschema", each "0-Veckoschema-Default-Behov", type text)
+				        , res  = Table.AddColumn(res2, "startklockslag", each "01:23", type text)
+				        , Borttagna_kolumner = Table.RemoveColumns(res,{"Behovstimmar_max", "Behovstimmar_min", "Behovsvolym_max", "Behovsvolym_min", "Faktisk_hastighet", "Ackumulerad_volym", "Arbete_gjort_timmar", "Arbete_gjort_volym", "Planerad_hastighet", ""})
+				        , Ändrad_typ = Table.TransformColumnTypes(Borttagna_kolumner,{
+				                                    {"LE", Int64.Type},                                
+				                                    {"Datum", type date},
+				                                    {"Tid", type text},
+				                                    {"Planerade_timmar", type number}
+				                                                                    })
+				    in Ändrad_typ                                                                
+				in 
+				    Itopp_Alla_Arbetsmoment
+				```
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Table
+

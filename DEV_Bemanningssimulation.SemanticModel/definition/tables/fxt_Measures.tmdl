@@ -1,0 +1,169 @@
+table fxt_Measures
+	lineageTag: 1be94674-cfd1-46f6-834c-0d31ad8afb2f
+
+	measure fx_behovTim = ```
+			
+			SUM ( behovsmallar[Timmar] )
+			
+			```
+		lineageTag: e523a48c-b14f-42a1-8ee9-cb9fc2e25a83
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure fx_planTim_TK = sum(TK_Aktivitetstilldelning[nettolängd])
+		lineageTag: 66cb3916-010e-4955-8aad-e925c64fd387
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure fx_frnvTim_ICA_prgn = sum('VP_Frånvaroprognos'[Sjukfrånvaro])
+		formatString: 0
+		lineageTag: 110a8206-6442-4924-a47e-e258d9c92350
+
+	measure fx_frnvDiff_ICA_prgn-utfall = [fx_frnvTim_ICA_prgn]-[fx_frnvTim_ICA_oplan]
+		lineageTag: 8c82a20d-f8c2-46dd-ab25-2cb1cddba814
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure fx_planTim_ICA_behov = calculate([fx_planTim_TK_ICA], dim_activity[Relevant Mall vs Verklig] = TRUE())
+		formatString: 0
+		lineageTag: f4c55e40-4e7a-4b79-ab7e-a10a762ef561
+
+	measure fx_refTim = ```
+			
+			SUM ( TK_Ref_Aktivitetstilldelning[nettolängd])
+			
+			```
+		lineageTag: 8e7b48e2-66aa-41bf-8fdd-a48db5db9e7b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure fx_behovTim_totalt = [fx_refTim_utl]+[fx_behovTim]
+		lineageTag: 182d6b65-f729-468d-b439-eee8da91abd8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure fx_planTim_ICA_utl = calculate([fx_planTim_TK_ICA], dim_activity[Aktivitet_MVV] = "UTL")
+		lineageTag: 1ba364d0-ec2a-4cdb-a090-19af536b8821
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure fx_planTim_behov&utl = [fx_planTim_ICA_behov]+[fx_planTim_ICA_utl]
+		lineageTag: 5510bcfc-c268-4867-a5cc-48071c9ebc33
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure fx_diffTim_plan-behov = fxt_Measures[fx_planTim_behov&utl] - fxt_Measures[fx_behovTim_totalt]
+		lineageTag: 143276da-4414-4706-bcdf-f22d98ca48ed
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure fx_frnvTim_aktuell = sum('TK_Aktuell_Frånvaro'[Frånvaro: längd])
+		lineageTag: d2418489-7064-46e9-ba36-42e5dfe6b311
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure fx_frnvTim_ICA = sum('TK_Aktuell_Frånvaro'[Frånvaro: längd])
+		lineageTag: 62214412-0dc9-46cd-b821-2e9f70f71929
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure fx_planTim_ITOPP_exp = calculate([fx_planTim_ITOPP], dim_activity[relevant_sim_itopp] = True)
+		formatString: 0
+		lineageTag: bcb74dac-281b-4ae9-a0a8-8ed656fe4459
+
+	measure fx_planTim_ITOPP = sum(Itopp_Alla_Arbetsmoment[Planerade_timmar])/4
+		lineageTag: dd7653f0-0cdf-43b8-83b1-eb5b53049e0d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure fx_bokTim_SC_efktv =
+			
+			SUMX(
+			    SC_Bokning,
+			    SC_Bokning[Schema Tim] * RELATED(dim_SC_Avdelning[Faktor_Avdelning_Simulation])
+			)
+		lineageTag: b2354dbc-a19a-42f9-9f2b-36b1a9f436c1
+
+	measure fx_simulation_SC_i_fil = ```
+			[fx_frnvDiff_ICA_prgn-utfall]+[fx_planTim_ITOPP_exp]+[fx_diffTim_plan-behov]+[fx_bokTim_SC_efktv]   
+			```
+		lineageTag: 65d4fea5-fcdc-4af4-838b-b21c82a922f3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure fx_simulation_prognos_frånvaro = [fx_diffTim_plan-behov]+[fx_planTim_ITOPP_exp]+[fx_frnvTim_ICA_prgn]
+		lineageTag: b0e47daf-78ec-4146-a4d3-1555521158df
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure fx_timItoppUtfall = sum(Itopp_Historie[Planerade_timmar])
+		lineageTag: 4894b8df-35f7-4af3-abbb-26d9a82abc08
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure fx_diffTim_behov-itopp_utfall = [fx_behovTim_totalt]-[fx_timItoppUtfall]
+		lineageTag: 8371613a-b369-4ef6-b752-dbe37fe5d3e2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure fx_refTim_utl = calculate([fx_refTim_ICA], dim_activity[Aktivitet_MVV] = "UTL")
+		lineageTag: 7c01b2c0-79a3-423a-93e4-bf20e2927abf
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure fx_planTim_TK_ICA = ```
+			calculate(fxt_Measures[fx_planTim_TK], TK_Aktivitetstilldelning[Närvaroprofil]<>1178) 
+			```
+		lineageTag: ab5fce31-bccb-465c-8f93-dd72ff675c30
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure fx_refTim_ICA = ```
+			calculate(fxt_Measures[fx_refTim], TK_Ref_Aktivitetstilldelning[Närvaroprofil: nummer]<>1178) 
+			```
+		lineageTag: 3e7d7917-ce98-472b-9ae0-326a889350cb
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure fx_planTim_TK_SC = ```
+			calculate([fx_planTim_TK], TK_Aktivitetstilldelning[Närvaroprofil]=1178) 
+			```
+		lineageTag: fe6634eb-4a85-40e2-8a64-140922fd540b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure fx_frnvTim_ICA_oplan = calculate(fxt_Measures[fx_frnvTim_ICA], 'TK_Aktuell_Frånvaro'[Frånvaro: tidkod] in {2, 12,13,16})
+		formatString: 0
+		lineageTag: 11c72bf7-2fd7-482d-9fcf-2f2ab5b94e37
+
+	measure fx_simulering_SC_i_TK = fxt_Measures[fx_planTim_behov&utl] - fxt_Measures[fx_behovTim_totalt] +[fx_frnvTim_ICA_prgn]-[fx_frnvTim_ICA_oplan]+[fx_planTim_ITOPP_exp]
+		lineageTag: 5b9af8eb-26ba-42ea-9026-2cf82ac9da0b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure fx_simulering_SC_i_TK_backup = ```
+			[fx_diffTim_plan-behov] + [fx_frnvDiff_ICA_prgn-utfall]+[fx_planTim_ITOPP_exp] 
+			```
+		lineageTag: bbdafba5-2cf1-43b0-a05f-1a14a2348ad2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure fx_simulation_verklig_frånvaro = [fx_diffTim_plan-behov]+[fx_planTim_ITOPP_exp]+[fx_frnvTim_ICA_oplan]
+		lineageTag: 29b5aec2-f953-4bbc-a1df-b81ca2e68f7e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fxt_Measures = m
+		mode: import
+		source =
+				let
+				    Källa = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WMlSKjQUA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Kolumn 1" = _t]),
+				    #"Ändrad typ" = Table.TransformColumnTypes(Källa,{{"Kolumn 1", Int64.Type}}),
+				    #"Borttagna kolumner" = Table.RemoveColumns(#"Ändrad typ",{"Kolumn 1"})
+				in
+				    #"Borttagna kolumner"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigering
+

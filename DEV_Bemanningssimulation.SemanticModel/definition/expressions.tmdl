@@ -1,0 +1,328 @@
+/// Filnnamn för historiskt schema för planering av Utlastningen
+expression TimeKey_Historisk_Aktiovitetstilldelning = "Aktivitetsrapport_OFO_jämförelse_vecka.xlsx" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 81c41100-4501-48a4-ab04-b7cb3428bc83
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Text
+
+expression Folder_Veckoplanering = "T:\Helsingborg\A\Logistik\02. Flödesoptimering\02.4 TFO\Ansvarsområden\Bemanningsplanering\Prognos\Veckoprognos\Veckoplanering" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: f8443e48-a1fb-45ea-95ff-5a9450438a08
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Text
+
+expression Filnamn_Mall_vs_Verklig = "Mall vs. Verklig 1.5 Kolven (v36).xlsm" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: bcde1125-bdb8-4f7a-ad63-78b92b4bcaf9
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Text
+
+expression Filnamn_Veckoplanering = "VECKOPLANERING 2026.xlsb" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: e4ddc54d-4ad5-458b-9cc1-c761f0cd6020
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Text
+
+expression KalenderStart = #date(2026, 1, 1) meta [IsParameterQuery=true, Type="Date", IsParameterQueryRequired=true]
+	lineageTag: 576e4651-f7b2-41b9-98c7-1eb0417b1771
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Date
+
+expression KalenderSlut = #date(2026, 12, 31) meta [IsParameterQuery=true, Type="Date", IsParameterQueryRequired=true]
+	lineageTag: 3671baca-056e-47e2-a3af-6d328c324e1d
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Date
+
+expression Aktuell_Frånvaro_börjar_med = "Frånvaro" meta [IsParameterQuery=true, Type="Any", IsParameterQueryRequired=true]
+	lineageTag: 741e18dc-a882-48ae-ab60-78dee4de8462
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Text
+
+expression fnGetBufferedWorkbook =
+		(folderPath as text, fileName as text) as record =>
+		let
+		    folder_files = Folder.Files(folderPath),
+		    matchingFiles = Table.SelectRows(folder_files, each [Name] = fileName),
+		
+		    file =
+		        if Table.RowCount(matchingFiles) > 0 then
+		            matchingFiles{0}
+		        else
+		            error "File not found: " & fileName,
+		
+		    BufferedFile = Binary.Buffer(file[Content]),
+		    Workbook = Excel.Workbook(BufferedFile)
+		in
+		    [
+		        File = file,
+		        Workbook = Workbook
+		    ]
+	lineageTag: c3d78bb5-cdb3-4a2b-8251-bb2c51de37f0
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Function
+
+expression Folder_Mall = "/Shared Documents/PS/Gemensamt/03_Bemanning & Kapacitet/Behovsmallar" meta [IsParameterQuery=true, Type="Any", IsParameterQueryRequired=true]
+	lineageTag: ca120a6c-e286-48e0-b32e-08a918c0911e
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Text
+
+expression SharepointSite = "https://icacorp.sharepoint.com/sites/GRP-FlodesoptimeringHelsingborg/" meta [IsParameterQuery=true, Type="Any", IsParameterQueryRequired=true]
+	lineageTag: d187d0bb-7cb7-4437-94df-5d38fe68ddef
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Text
+
+expression fnGetBufferredSharepoint_WB =
+		(sp_site as text,  folder as text, filnamn as text) as record =>
+		let
+		     Källa = SharePoint.Files(sp_site, [ApiVersion = 15])
+		    , FilterFolder = Table.SelectRows(Källa, each Text.Contains([Folder Path], folder))
+		    , FilterName = Table.SelectRows(FilterFolder, each [Name] = filnamn)
+		    , sortNewest = Table.Sort(FilterName, {{"Date modified", Order.Descending}})
+		
+		
+		
+		    , file =
+		        if Table.RowCount(sortNewest) > 0 then
+		            sortNewest{0}
+		        else
+		            error "File not found: " & filnamn,
+		    filespec = Text.From(sortNewest{0}[Date modified])&" --- "&  sortNewest{0}[Name]
+		    , BufferedFile = Binary.Buffer(file[Content])
+		    , Workbook = Excel.Workbook(BufferedFile)
+		in
+		    [
+		        File = file,
+		        Workbook = Workbook,
+		        FileSpec = filespec
+		    ]
+	lineageTag: 7f193cb3-eda2-4e2a-818c-993b5896337d
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Function
+
+expression fn_mallar = ```
+		(Weekday as text,  Veckodag as text, wdnr) as table =>
+		let
+		
+		    SharedSource = Source_MallvsVerklig,
+		    file = SharedSource[File],
+		    Flikar = SharedSource[Workbook],
+		    filespec = SharedSource[FileSpec],
+		
+		//    Weekday = "Monday", Veckodag = "Måndag", wdnr = 1,
+		    mandag = Flikar{[Name=Veckodag]}[Data],
+		    Borttagna_topprader = Table.Skip(mandag,1)
+		
+		    , Upphöjda_rubriker = Table.PromoteHeaders(Borttagna_topprader, [PromoteAllScalars=true])
+		    , Ändrad_typ = Table.TransformColumnTypes(Upphöjda_rubriker,{{"Rast Start", type time}, {"Rast Slut", type time}, {"Rastlängd", type time}, {"Netto", type time}, {"Start", type time}, {"Slut", type time}})
+		    , opivoterad = Table.UnpivotOtherColumns(
+		        Ändrad_typ,
+		        {"Rast Start", "Rast Slut","Rastlängd","Netto","Start","Slut","Dag"},
+		        "Aktivitet",
+		        "Antal_Medarbetare" 
+		    )
+		    , delete_non_relevant =
+		    Table.SelectRows(
+		        opivoterad,
+		        each [Netto] <> null and not Text.StartsWith([Aktivitet], "Col")
+		    )
+		    , set_veckodag  =
+		    Table.TransformColumns(
+		        delete_non_relevant,
+		        {{"Dag", each Veckodag, type text}})
+		    , add_weekday = Table.AddColumn(set_veckodag, "Weekday", each Weekday, type text)
+		    , add_weekdaynbr = Table.AddColumn(add_weekday, "weekday_nbr", each wdnr, Int64.Type)
+		    , Add_Fil_o_Datum = Table.AddColumn(add_weekdaynbr, "Fil Mallar", each filespec)
+		in 
+		    Add_Fil_o_Datum
+		```
+	lineageTag: 277389bd-a94b-4d20-93d1-c162c561f167
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Function
+
+expression fnRemoveLeadingMinus = ```
+		(x as nullable text) as nullable text =>
+		    if 
+		        x = null 
+		    then 
+		        null
+		    else 
+		        Text.Lower(Text.Replace(x, "-", ""))
+		```
+	lineageTag: 63a37104-8049-4c75-98c3-ac4990028f6c
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Function
+
+/// Om Studebt ska läsas in från fil sätt till 1. Annars 0.
+expression Använd_Separat_Studentfil = 1 meta [IsParameterQuery=true, Type="Number", IsParameterQueryRequired=true]
+	lineageTag: 24e5f2df-eec2-425b-921c-a8a73b6034a7
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Number
+
+expression Sökväg_Itopp_SP_ArbMom = """/Shared Documents/Robotkonto/ITOPP/DE Helsingborg/Arbetsmoment/""" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 5bb93956-6c07-44d4-8fed-533babc2a337
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Text
+
+expression x_VP_Dagsvolymer =
+		let
+		
+		
+		
+		    SharedSource = Veckoplanering_Source,
+		    file = SharedSource[File],
+		    Flikar = SharedSource[Workbook],
+		
+		    Dagsfördelning_volym1 = Flikar{[Name="Dagsfördelning volym"]}[Data],
+		
+		    Omdöpta_kolumner = Table.RenameColumns(Dagsfördelning_volym1,{{"Column11", "Blommor Måndag"}, {"Column12", "Blommor Tisdag"}, {"Column13", "Blommor Onsdag"}, {"Column14", "Blommor Torsdag"}, {"Column15", "Blommor Fredag"}, {"Column16", "Blommor Lördag"}, {"Column17", "Blommor Söndag"}, {"Column18", "Blommor Summa"}, {"Column19", "FoG Måndag"}, {"Column20", "FoG Tisdag"}, {"Column21", "FoG Onsdag"}, {"Column22", "FoG Torsdag"}, {"Column23", "FoG Fredag"}, {"Column24", "FoG Lördag"}, {"Column25", "FoG Söndag"}, {"Column26", "FoG Summa"}, {"Column27", "Frys Måndag"}, {"Column28", "Frys Tisdag"}, {"Column29", "Frys Onsdag"}, {"Column30", "Frys Torsdag"}, {"Column31", "Frys Fredag"}, {"Column32", "Frys Lördag"}, {"Column33", "Frys Söndag"}, {"Column34", "Frys Summa"}, {"Column35", "Färsk Auto Måndag"}, {"Column36", "Färsk Auto Tisdag"}, {"Column37", "Färsk Auto Onsdag"}, {"Column38", "Färsk Auto Torsdag"}, {"Column39", "Färsk Auto Fredag"}, {"Column40", "Färsk Auto Lördag"}, {"Column41", "Färsk Auto Söndag"}, {"Column42", "Färsk Auto Summa"}, {"Column43", "Färsk Man Måndag"}, {"Column44", "Färsk Man Tisdag"}, {"Column45", "Färsk Man Onsdag"}, {"Column46", "Färsk Man Torsdag"}, {"Column47", "Färsk Man Fredag"}, {"Column48", "Färsk Man Lördag"}, {"Column49", "Färsk Man Söndag"}, {"Column50", "Färsk Man Summa"}, {"Column51", "Kol Auto Måndag"}, {"Column52", "Kol Auto Tisdag"}, {"Column53", "Kol Auto Onsdag"}, {"Column54", "Kol Auto Torsdag"}, {"Column55", "Kol Auto Fredag"}, {"Column56", "Kol Auto Lördag"}, {"Column57", "Kol Auto Söndag"}, {"Column58", "Kol Auto Summa"}, {"Column59", "Kol Man Måndag"}, {"Column60", "Kol Man Tisdag"}, {"Column61", "Kol Man Onsdag"}, {"Column62", "Kol Man Torsdag"}, {"Column63", "Kol Man Fredag"}, {"Column64", "Kol Man Lördag"}, {"Column65", "Kol Man Söndag"}, {"Column66", "Kol Man Summa"}, {"Column1", "Vecka"}}),
+		
+		    Borttagna_topprader = Table.Skip(Omdöpta_kolumner,65),
+		    Borttagna_nedre_rader = Table.RemoveLastN(Borttagna_topprader,3),
+		
+		    Borttagna_kolumner = Table.RemoveColumns(Borttagna_nedre_rader, {"Column2","Column3","Column4","Column5","Column6","Column7","Column8","Column9","Column10","Column67","Column68","Column69","Column70","Column71","Column72","Column73","Column74","Column75","Column76","Column77","Column78","Column79","Column80","Column81","Column82","Kol Man Måndag","Kol Man Tisdag","Kol Man Onsdag","Kol Man Torsdag","Kol Man Fredag","Kol Man Lördag","Kol Man Söndag","Kol Man Summa"}),
+		
+		    Ändrad_typ1 = Table.TransformColumnTypes(Borttagna_kolumner,{
+		        {"Blommor Måndag", Currency.Type}, {"Blommor Tisdag", Currency.Type}, {"Blommor Onsdag", Currency.Type},
+		        {"Blommor Torsdag", Currency.Type}, {"Blommor Fredag", Currency.Type}, {"Blommor Lördag", Currency.Type}, {"Blommor Söndag", Currency.Type}, {"Blommor Summa", Currency.Type},
+		        {"FoG Måndag", Currency.Type}, {"FoG Tisdag", Currency.Type}, {"FoG Onsdag", Currency.Type}, {"FoG Torsdag", Currency.Type}, {"FoG Fredag", Currency.Type}, {"FoG Lördag", Currency.Type}, {"FoG Söndag", Currency.Type}, {"FoG Summa", Currency.Type},
+		        {"Frys Måndag", Currency.Type}, {"Frys Tisdag", Currency.Type}, {"Frys Onsdag", Currency.Type}, {"Frys Torsdag", Currency.Type}, {"Frys Fredag", Currency.Type}, {"Frys Lördag", Currency.Type}, {"Frys Söndag", Currency.Type}, {"Frys Summa", Currency.Type},
+		        {"Färsk Auto Måndag", Currency.Type}, {"Färsk Auto Tisdag", Currency.Type}, {"Färsk Auto Onsdag", Currency.Type}, {"Färsk Auto Torsdag", Currency.Type}, {"Färsk Auto Fredag", Currency.Type}, {"Färsk Auto Lördag", Currency.Type}, {"Färsk Auto Söndag", Currency.Type}, {"Färsk Auto Summa", Currency.Type},
+		        {"Färsk Man Måndag", Currency.Type}, {"Färsk Man Tisdag", Currency.Type}, {"Färsk Man Onsdag", Currency.Type}, {"Färsk Man Torsdag", Currency.Type}, {"Färsk Man Fredag", Currency.Type}, {"Färsk Man Lördag", Currency.Type}, {"Färsk Man Söndag", Currency.Type}, {"Färsk Man Summa", Currency.Type},
+		        {"Kol Auto Måndag", Currency.Type}, {"Kol Auto Tisdag", Currency.Type}, {"Kol Auto Onsdag", Currency.Type}, {"Kol Auto Torsdag", Currency.Type}, {"Kol Auto Fredag", Currency.Type}, {"Kol Auto Lördag", Currency.Type}, {"Kol Auto Söndag", Currency.Type}, {"Kol Auto Summa", Currency.Type},
+		        {"Vecka", Int64.Type}
+		    }),
+		
+		    Source = Ändrad_typ1,
+		
+		    Unpivoted = Table.UnpivotOtherColumns(Source, {"Vecka"}, "Attribut", "Volym"),
+		
+		    SplitAttr = Table.SplitColumn(
+		        Unpivoted,
+		        "Attribut",
+		        Splitter.SplitTextByEachDelimiter({" "}, QuoteStyle.Csv, true),
+		        {"Varuavsnitt", "Veckodag"}
+		    ),
+		
+		    Trimmed = Table.TransformColumns(SplitAttr,{
+		        {"Varuavsnitt", Text.Trim, type text},
+		        {"Veckodag", Text.Trim, type text}
+		    }),
+		
+		    Typed = Table.TransformColumnTypes(Trimmed,{
+		        {"Vecka", Int64.Type},
+		        {"Volym", Int64.Type},
+		        {"Varuavsnitt", type text},
+		        {"Veckodag", type text}
+		    }),
+		
+		    #"Filtrerade rader" = Table.SelectRows(Typed, each [Veckodag] <> "Summa"),
+		
+		    #"Lägg till egen" = Table.AddColumn(#"Filtrerade rader", "År", each 2026),
+		
+		    Weekday_in_EN = Table.AddColumn(#"Lägg till egen","WeekdayNum", each
+		        if [Veckodag] = "Måndag" then 0
+		        else if [Veckodag] = "Tisdag" then 1
+		        else if [Veckodag] = "Onsdag" then 2
+		        else if [Veckodag] = "Torsdag" then 3
+		        else if [Veckodag] = "Fredag" then 4
+		        else if [Veckodag] = "Lördag" then 5
+		        else if [Veckodag] = "Söndag" then 6
+		        else null, Int64.Type),
+		
+		    Add_date = Table.AddColumn(Weekday_in_EN, "Datum",
+		        each Date.AddDays(
+		            Date.StartOfWeek(Date.FromText(Text.From([År]) & "-01-04"), Day.Monday),
+		            ([Vecka]-1)*7 + [WeekdayNum]
+		        )
+		    ),
+		
+		    delete_null_vecka = Table.SelectRows(Add_date, each [Vecka] <> null),
+		
+		    Add_Fil_o_Datum = Table.AddColumn(delete_null_vecka, "Fil Volymer",
+		        each Text.From(file[Date modified]) & " --- " & file[Name]
+		    )
+		
+		in
+		    Add_Fil_o_Datum
+	lineageTag: dd6a8ba2-d621-4846-89bd-3589ba27b10c
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Table
+
+expression Antal_Veckor_Tillbakablick_Behov = 3 meta [IsParameterQuery=true, Type="Number", IsParameterQueryRequired=true]
+	lineageTag: 1cd2c468-512c-4b80-a52e-f96296b95935
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Number
+
+expression TK_Schemadata =
+		let
+		    Källa = SharePoint.Files("https://icacorp.sharepoint.com/sites/GRP-FlodesoptimeringHelsingborg/", [ApiVersion = 15]),
+		
+		    FilterFolder = Table.SelectRows(Källa, each Text.Contains([Folder Path], "/Shared Documents/Robotkonto/TK/DE Helsingborg/TK_schemadata/")),
+		    FilterName = Table.SelectRows(FilterFolder, each Text.Contains([Name], "GBA-data 1 (TK)")),
+		    FilterType = Table.SelectRows(FilterName, each [Extension] = ".xlsx"),
+		    SortNewest = Table.Sort(FilterType, {{"Date modified", Order.Descending}}),
+		
+		    Newest = SortNewest{0},
+		/*    OmitNewest = Table.SelectRows(SortNewest, each [Name] <> Newest[Name]),
+		    SecondNewestList = Table.Sort(OmitNewest, {{"Date modified", Order.Descending}}),
+		    SecondNewest = Table.FirstN(SecondNewestList, 1){0},*/
+		
+		    FileCreatedDate = Newest[Date created],
+		    FileModifiedDate = Newest[Date modified],
+		    FileName = Newest[Name],
+		
+		    FileBinary = Newest[Content],
+		    ExcelData = Excel.Workbook(FileBinary, null, true),
+		    ReportData_Table = ExcelData{[Item="ReportData",Kind="Table"]}[Data],
+		    Ändrad_typ = Table.TransformColumnTypes(ReportData_Table,{{"Datum", type date}})
+		    , add_file_info = Table.AddColumn(Ändrad_typ, "FileInfo", each DateTime.ToText(FileModifiedDate, "yyyy-MM-dd -- HH:mm") & "---" & FileName)
+		
+		    // --- NEW FILTER LOGIC ---
+		    , Today = Date.From(DateTime.LocalNow())
+		    , weekAgo = Date.AddDays(Today, -7)
+		    , StartOfWeek = Date.StartOfWeek(weekAgo, Day.Monday)
+		    , EndOfPeriod = Date.AddDays(StartOfWeek, 27+7)   // current week + next 3 weeks (4 weeks total)
+		
+		    , FiveWeeks = Table.SelectRows(
+		        add_file_info,
+		        each [Datum] >= StartOfWeek and [Datum] <= EndOfPeriod
+		    )
+		    , weeksFiltered = Table.SelectRows(FiveWeeks, each true)
+		in
+		    weeksFiltered
+	lineageTag: 5ad221d1-5181-4d9f-aa9d-1acd16c5fe94
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Table
+

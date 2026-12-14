@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "DEV_Bemanningssimulation"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "540c90cf-5dbd-4907-ab46-d9b0291826c8"
+  }
+}

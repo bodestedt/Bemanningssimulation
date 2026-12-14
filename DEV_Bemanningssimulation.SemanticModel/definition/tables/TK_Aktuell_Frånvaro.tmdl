@@ -1,0 +1,124 @@
+table TK_Aktuell_Frånvaro
+	lineageTag: 5fa256b3-5710-4ac0-9156-928fb6ecb704
+
+	column Datum
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f866b82e-e3dc-4ed6-bfdf-f2e2152d22c5
+		summarizeBy: none
+		sourceColumn: Datum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Avdelning
+		dataType: string
+		lineageTag: 3b5373fa-58c5-46d7-8e13-d17796ea58c9
+		summarizeBy: none
+		sourceColumn: Avdelning
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Frånvaro: tidkod'
+		dataType: int64
+		formatString: 0
+		lineageTag: 5b5814b3-c05e-46f8-8dd3-2b401eec638b
+		summarizeBy: sum
+		sourceColumn: Frånvaro: tidkod
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Frånvaro: tidkodnamn'
+		dataType: string
+		lineageTag: 3a609a2e-1cbd-4a94-aeb1-6ab3872bc587
+		summarizeBy: none
+		sourceColumn: Frånvaro: tidkodnamn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Frånvaro: längd'
+		dataType: double
+		lineageTag: d8a78fda-39bc-4c28-aebc-882bfc49bf9f
+		summarizeBy: sum
+		sourceColumn: Frånvaro: längd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column FileInfo
+		dataType: string
+		lineageTag: ff7e0196-b9e9-4bc7-845d-d566c2c969f9
+		summarizeBy: none
+		sourceColumn: FileInfo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Avdelning_Sim
+		dataType: string
+		lineageTag: f8cd2559-77b9-4043-a2f9-e4d6d2eb91f0
+		summarizeBy: none
+		sourceColumn: Avdelning_Sim
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Schema: startklockslag'
+		dataType: string
+		lineageTag: 6e8d6cde-1061-446e-a9ad-5d977239ec69
+		summarizeBy: none
+		sourceColumn: Schema: startklockslag
+
+		annotation SummarizationSetBy = Automatic
+
+	column Anställningsnummer
+		dataType: string
+		lineageTag: 73f0c0ec-b948-48f6-8a1a-fa6af3e94162
+		summarizeBy: none
+		sourceColumn: Anställningsnummer
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Veckoschema: namn'
+		dataType: string
+		lineageTag: 06bc7d2f-9002-453b-86be-341c0c36c0ce
+		summarizeBy: none
+		sourceColumn: Veckoschema: namn
+
+		annotation SummarizationSetBy = Automatic
+
+	partition TK_Aktuell_Frånvaro = m
+		mode: import
+		source =
+				let
+				    TK_Aktuell_Frånvaro = TK_Frånvaro_Import
+				    //, Filtrerade_rader = Table.SelectRows(TK_Aktuell_Frånvaro, each ([#"Frånvaro: tidkod"] = 2 or [#"Frånvaro: tidkod"] = 12 or [#"Frånvaro: tidkod"] = 13 or [#"Frånvaro: tidkod"] = 16))
+				    , column_types = Table.TransformColumnTypes(
+				        TK_Aktuell_Frånvaro,
+				        {
+				            {"Datum", type date},
+				            {"Avdelning", type text},
+				            {"Frånvaro: tidkodnamn", type text},
+				            {"Frånvaro: tidkod", type number},
+				            {"Frånvaro: längd", type number},
+				            {"Schema: startklockslag", type text},
+				            {"Veckoschema: namn",type text},
+				            {"FileInfo", type text}
+				        }
+				    )
+				    , add_avd_sim = Table.AddColumn(column_types,"Avdelning_Sim", each
+				    if      [Avdelning] = "FoF Drift" then "FoF"
+				    else if [Avdelning] = "Kolonial Drift" then "FoF"
+				    else if [Avdelning] = "LB Drift" then "LB"
+				    else if [Avdelning] = "Kolonial Auto Drift" then "FoF"
+				    else if [Avdelning] = "Frys Drift" then "Frys"
+				    else if [Avdelning] = "LB Blommor" then "LBB"
+				    else [Avdelning]),
+				    #"Ändrad typ" = Table.TransformColumnTypes(add_avd_sim,{{"Frånvaro: tidkod", Int64.Type}})
+				in
+				    #"Ändrad typ"
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Table
+

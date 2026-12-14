@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "DEV_Bemanningssimulation"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "8766b9b6-9661-48e6-8c9e-ab42fd74c92d"
+  }
+}

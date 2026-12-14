@@ -1,0 +1,40 @@
+table Source_MallvsVerklig
+	isHidden
+	lineageTag: 26671a03-5258-4bbc-afd3-d5a9f20b1e2d
+
+	column Name
+		dataType: string
+		isHidden
+		lineageTag: 53b91f8e-aa38-4822-a160-4101964ac1e5
+		summarizeBy: none
+		sourceColumn: Name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value
+		dataType: string
+		isHidden
+		lineageTag: 3cf67b15-3a1b-4a2a-ab6d-a903d2b1d2f3
+		summarizeBy: none
+		sourceColumn: Value
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Source_MallvsVerklig = m
+		mode: import
+		source =
+				let
+				    Källa = fnGetBufferredSharepoint_WB(SharepointSite, Folder_Mall, Filnamn_Mall_vs_Verklig)
+				in
+				    Källa
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Record
+

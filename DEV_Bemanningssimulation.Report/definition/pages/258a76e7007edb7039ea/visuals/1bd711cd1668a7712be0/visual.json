@@ -1,0 +1,615 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "1bd711cd1668a7712be0",
+  "position": {
+    "x": 434.83525332369226,
+    "y": 337.90603276856581,
+    "z": 13000,
+    "height": 193.8584411102529,
+    "width": 411.94918735928741,
+    "tabOrder": 13000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Columns": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fxt_Calendar"
+                    }
+                  },
+                  "Property": "Vecka"
+                }
+              },
+              "queryRef": "fxt_Calendar.Vecka",
+              "nativeQueryRef": "Vecka",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fxt_Calendar"
+                    }
+                  },
+                  "Property": "V-Dag"
+                }
+              },
+              "queryRef": "fxt_Calendar.V-Dag",
+              "nativeQueryRef": "V-Dag",
+              "active": true
+            }
+          ]
+        },
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_Avdelning_Simulation"
+                    }
+                  },
+                  "Property": "Avdelning"
+                }
+              },
+              "queryRef": "Avdelning_Simulation.Avdelning",
+              "nativeQueryRef": "Avdelning",
+              "active": true
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fxt_Measures"
+                    }
+                  },
+                  "Property": "fx_frnvTim_ICA_oplan"
+                }
+              },
+              "queryRef": "fxt_Measures.fx_frnvTim_ICA_oplan",
+              "nativeQueryRef": "fx_frnvTim_ICA_oplan"
+            }
+          ]
+        }
+      }
+    },
+    "expansionStates": [
+      {
+        "roles": [
+          "Columns"
+        ],
+        "levels": [
+          {
+            "queryRefs": [
+              "fxt_Calendar.Vecka"
+            ],
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "fxt_Calendar.V-Dag"
+            ],
+            "isCollapsed": true,
+            "isPinned": true
+          }
+        ],
+        "root": {}
+      }
+    ],
+    "objects": {
+      "subTotals": [
+        {
+          "properties": {
+            "columnSubtotals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "rowSubtotals": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "97.2D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Avdelning_Simulation.Avdelning"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "45D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "fxt_Calendar"
+                          }
+                        },
+                        "Property": "Vecka"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "47L"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "fxt_Calendar"
+                          }
+                        },
+                        "Property": "V-Dag"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'mån'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "43.6D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "fxt_Calendar"
+                          }
+                        },
+                        "Property": "Vecka"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "47L"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "fxt_Calendar"
+                          }
+                        },
+                        "Property": "V-Dag"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'tis'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "38.8D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "fxt_Calendar"
+                          }
+                        },
+                        "Property": "Vecka"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "47L"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "fxt_Calendar"
+                          }
+                        },
+                        "Property": "V-Dag"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'ons'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "40.4D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "fxt_Calendar"
+                          }
+                        },
+                        "Property": "Vecka"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "47L"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "fxt_Calendar"
+                          }
+                        },
+                        "Property": "V-Dag"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'tor'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "42D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "fxt_Calendar"
+                          }
+                        },
+                        "Property": "Vecka"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "47L"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "fxt_Calendar"
+                          }
+                        },
+                        "Property": "V-Dag"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'fre'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "43.6D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "fxt_Calendar"
+                          }
+                        },
+                        "Property": "Vecka"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "47L"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "fxt_Calendar"
+                          }
+                        },
+                        "Property": "V-Dag"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'lör'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {}
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Utfall Frånvaro (h)'"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'left'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "988ce1a97309ad25c739",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "TK_Aktuell_Frånvaro"
+              }
+            },
+            "Property": "Enhet"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "User"
+      },
+      {
+        "name": "8f482d5c84fff62b68fa",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fxt_Calendar"
+              }
+            },
+            "Property": "Vecka"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "0449d9d94c9abc33da5b",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fxt_Calendar"
+              }
+            },
+            "Property": "V-Dag"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "ff9bea27e8b9d7f776b5",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_Avdelning_Simulation"
+              }
+            },
+            "Property": "Avdelning"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "377265f5f3ff3c2d3640",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fxt_Measures"
+              }
+            },
+            "Property": "fx_frnvTim_ICA_oplan"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

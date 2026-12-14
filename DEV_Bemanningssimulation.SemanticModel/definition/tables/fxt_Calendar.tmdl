@@ -1,0 +1,130 @@
+table fxt_Calendar
+	lineageTag: 3bc768c8-cb7f-4c36-afdb-9f9074ec6cb2
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: c903aa54-84bf-4b6a-9bdf-39e90f51fcc8
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Year
+		formatString: 0
+		lineageTag: cd682f1f-0b77-42e1-89c0-5cf82ee4be54
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Number'
+		formatString: 0
+		lineageTag: 9219a1d6-4ac0-4e1c-8876-e99f9c1ee503
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Month Number]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		lineageTag: 311b5d69-ff94-4a7b-8f94-a3e6d090356c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+		sortByColumn: 'Month Number'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year-Month
+		lineageTag: 7d6f9431-8448-4785-9050-83d67acd3b86
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year-Month]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year-Week
+		lineageTag: f4b15d4f-5c9d-4ec4-9463-f172e2b9adfc
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Year-Week]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Weekday Number'
+		formatString: 0
+		lineageTag: e06cd729-90c7-4511-b21b-41984992f68f
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Weekday Number]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		lineageTag: 3ca8f5af-2ec2-4a22-9180-b8e74635e625
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Veckodag
+		lineageTag: f019527a-21a3-4ecb-a4ff-3f430274a9fb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Veckodag]
+		sortByColumn: 'Weekday Number'
+
+		annotation SummarizationSetBy = Automatic
+
+	column V-Dag
+		lineageTag: 63c62c8b-ad4f-460e-956f-d7c1e92f4546
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [V-Dag]
+		sortByColumn: 'Weekday Number'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Vecka
+		formatString: 0
+		lineageTag: fa8f08b4-4ba1-49d7-89cc-594c9a99f293
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Vecka]
+
+		annotation SummarizationSetBy = User
+
+	partition fxt_Calendar = calculated
+		mode: import
+		source = ```
+				
+				VAR StartDate =  TODAY()-60  --Date.AddMonths(TODAY(),-2) KalenderStart --Date(2026, 09, 1) -- välj startdatum
+				VAR EndDate = StartDate + 365 -- eller ett fast slutdatum
+				RETURN
+				ADDCOLUMNS(
+				CALENDAR(StartDate, EndDate),
+				"Year", YEAR([Date]),
+				"Month Number", MONTH([Date]),
+				"Month", FORMAT([Date], "MMMM"),
+				"Year-Month", FORMAT([Date], "YYYY-MM"), 
+				"Vecka", WEEKNUM([Date], 2), // vecka startar måndag
+				"Year-Week", FORMAT([Date], "YYYY")*100 + RIGHT("00" & WEEKNUM([Date], 2), 2),
+				"Weekday Number", WEEKDAY([Date], 2),
+				"Veckodag", FORMAT([Date], "dddd"),"V-Dag", FORMAT ( [Date], "ddd" ),
+				"Quarter", "Q" & FORMAT([Date], "Q")
+				)
+				```
+
+	annotation PBI_Id = 26193203d6ed41babf30dca58d47d0c2
+

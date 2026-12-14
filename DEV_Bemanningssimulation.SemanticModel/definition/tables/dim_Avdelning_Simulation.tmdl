@@ -1,0 +1,28 @@
+table dim_Avdelning_Simulation
+	lineageTag: 5ef76fbf-d013-43f1-8843-a5da430e8f4f
+
+	column Avdelning
+		lineageTag: 28d49e59-c0b4-4252-b330-7e9642068c02
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Avdelning]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_Avdelning_Simulation = calculated
+		mode: import
+		source = ```
+				
+				DATATABLE(
+				    "Avdelning", STRING,
+				    {
+				        {"FoF"},
+				        {"LBB"},
+				        {"Frys"},
+				        {"Övrigt"},{"LB"} 
+				    }
+				)
+				```
+
+	annotation PBI_Id = 342239af01874529a4122c013cb7510a
+

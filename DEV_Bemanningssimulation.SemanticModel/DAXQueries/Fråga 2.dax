@@ -1,0 +1,3 @@
+
+Timmar =
+	SUM ( behovsmallar[Timmar] ).

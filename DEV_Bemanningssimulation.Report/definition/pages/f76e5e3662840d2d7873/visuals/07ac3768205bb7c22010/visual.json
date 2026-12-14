@@ -1,0 +1,360 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "07ac3768205bb7c22010",
+  "position": {
+    "x": 870.02114164904867,
+    "y": 181.31078224101481,
+    "z": 10000,
+    "height": 204.31289640591967,
+    "width": 397.80126849894293,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Columns": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fxt_Calendar"
+                    }
+                  },
+                  "Property": "Vecka"
+                }
+              },
+              "queryRef": "fxt_Calendar.Vecka",
+              "nativeQueryRef": "Vecka",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fxt_Calendar"
+                    }
+                  },
+                  "Property": "V-Dag"
+                }
+              },
+              "queryRef": "fxt_Calendar.V-Dag",
+              "nativeQueryRef": "V-Dag",
+              "active": true
+            }
+          ]
+        },
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_Avdelning_Simulation"
+                    }
+                  },
+                  "Property": "Avdelning"
+                }
+              },
+              "queryRef": "dim_Avdelning_Simulation.Avdelning",
+              "nativeQueryRef": "Avdelning",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_activity"
+                    }
+                  },
+                  "Property": "TK_Aktivitet"
+                }
+              },
+              "queryRef": "dim_activity.TK_Aktivitet",
+              "nativeQueryRef": "TK_Aktivitet",
+              "active": false
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fxt_Measures"
+                    }
+                  },
+                  "Property": "fx_simulation_SC_i_fil"
+                }
+              },
+              "queryRef": "fxt_Measures.fx_simulation_SC_i_fil",
+              "nativeQueryRef": "fx_simulation_SC_i_fil"
+            }
+          ]
+        }
+      }
+    },
+    "expansionStates": [
+      {
+        "roles": [
+          "Columns"
+        ],
+        "levels": [
+          {
+            "queryRefs": [
+              "fxt_Calendar.Vecka"
+            ],
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "fxt_Calendar.V-Dag"
+            ],
+            "isCollapsed": true,
+            "isPinned": true
+          }
+        ],
+        "root": {}
+      },
+      {
+        "roles": [
+          "Rows"
+        ],
+        "levels": [
+          {
+            "queryRefs": [
+              "dim_Avdelning_Simulation.Avdelning"
+            ],
+            "isCollapsed": true,
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_Avdelning_Simulation"
+                    }
+                  },
+                  "Property": "Avdelning"
+                }
+              }
+            ],
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "dim_activity.TK_Aktivitet"
+            ],
+            "isCollapsed": true
+          }
+        ],
+        "root": {}
+      }
+    ],
+    "objects": {
+      "subTotals": [
+        {
+          "properties": {
+            "rowSubtotals": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "columnSubtotals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnFormatting": [
+        {
+          "properties": {
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "0L"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "fxt_Measures.fx_simulation_SC_i_fil"
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "80.8245243128964D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "dim_Avdelning_Simulation.Avdelning"
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {}
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Simulation Student från fil'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "ThemeDataColor": {
+                      "ColorId": 9,
+                      "Percent": -0.5
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "ThemeDataColor": {
+                      "ColorId": 0,
+                      "Percent": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "c6c402d8128d6fed125e",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fxt_Calendar"
+              }
+            },
+            "Property": "Vecka"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "1bed158bcc4adff67a49",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fxt_Calendar"
+              }
+            },
+            "Property": "V-Dag"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "2e532a8253c54e8643ce",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_Avdelning_Simulation"
+              }
+            },
+            "Property": "Avdelning"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "1d7b8528ef5c63600223",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fxt_Measures"
+              }
+            },
+            "Property": "fx_simulation_SC_i_fil"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "1fd1eebcda376bcc6644",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_activity"
+              }
+            },
+            "Property": "TK_Aktivitet"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
+  }
+}

@@ -1,0 +1,128 @@
+table SC_bokning
+	lineageTag: 33db1fe0-0452-427b-922f-66b19760a87a
+
+	column Datum
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 37b87981-5ae7-4b47-aea3-9afc3e1f403a
+		summarizeBy: none
+		sourceColumn: Datum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Schema Start'
+		dataType: dateTime
+		formatString: Long Time
+		lineageTag: 49c31a4c-2e97-4f2e-83e1-278c00147d96
+		summarizeBy: none
+		sourceColumn: Schema Start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Time
+
+	column 'Schema Slut'
+		dataType: dateTime
+		formatString: Long Time
+		lineageTag: 4df93a07-95f7-4dca-bf70-2b0b738ecfed
+		summarizeBy: none
+		sourceColumn: Schema Slut
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Time
+
+	column 'Schema Tim'
+		dataType: double
+		lineageTag: c8c54fef-d195-4bbf-9673-050454dff7d3
+		summarizeBy: sum
+		sourceColumn: Schema Tim
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Schema Rast'
+		dataType: string
+		lineageTag: 78970fd3-ff81-4671-af3b-b128328a04cf
+		summarizeBy: none
+		sourceColumn: Schema Rast
+
+		annotation SummarizationSetBy = Automatic
+
+	column Uppdrag
+		dataType: string
+		lineageTag: 736c1c6b-96b5-42d6-a0b9-e1885e7b26b1
+		summarizeBy: none
+		sourceColumn: Uppdrag
+
+		annotation SummarizationSetBy = Automatic
+
+	column Konsult
+		dataType: string
+		lineageTag: 68427b5b-a421-4caf-89fb-30e1db4c2284
+		summarizeBy: none
+		sourceColumn: Konsult
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ID i kundens system'
+		dataType: string
+		lineageTag: ac1366f8-4499-43e5-ab11-9d6e94af1b1f
+		summarizeBy: none
+		sourceColumn: ID i kundens system
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: 63d25943-b60f-4978-a221-6334469304f4
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Student Filenfo'
+		dataType: string
+		lineageTag: 01e7c3f1-5b35-4f6a-8eb0-caad2f488630
+		summarizeBy: none
+		sourceColumn: Student Filenfo
+
+		annotation SummarizationSetBy = Automatic
+
+	partition SC_bokning = m
+		mode: import
+		source = ```
+				let
+				    Källa = SharePoint.Files("https://icacorp.sharepoint.com/sites/GRP-FlodesoptimeringHelsingborg/",[ApiVersion = 15])
+				    , FilterFolder = Table.SelectRows(Källa, each Text.Contains([Folder Path], "/Shared Documents/TFO/Verktyg/Bemaningssimulation/ImportPS/"))
+				    , FilterName = Table.SelectRows(FilterFolder,each Text.StartsWith([Name], "SC_"))
+				
+				    , SortNewest = Table.Sort(FilterName, {{"Date modified", Order.Descending}})
+				    , NewestOnly = Table.FirstN(SortNewest, 1)
+				
+				    , FileCreatedDate = NewestOnly{0}[Date created]
+				    , FileModifiedDate = NewestOnly{0}[Date modified]
+				    , FileName = NewestOnly{0}[Name]
+				
+				    , FileBinary = NewestOnly{0}[Content]
+				    , ExcelData = Excel.Workbook(FileBinary, null, true)
+				    , Pass_Sheet = ExcelData{[Item="Shifts",Kind="Sheet"]}[Data]
+				//    , Pass_Sheet = ExcelData{[Item="Pass",Kind="Sheet"]}[Data]
+				    , /* #"Upphöjda rubriker" */ upphöjda_rubriker = Table.PromoteHeaders(Pass_Sheet, [PromoteAllScalars=true])
+				    , Ändrad_typ = Table.TransformColumnTypes(upphöjda_rubriker,{{"Datum", type date}, {"Schema Start", type time}, {"Schema Slut", type time}, {"Schema Tim", type number}})
+				    , Borttagna_kolumner = Table.RemoveColumns(Ändrad_typ,{"Dag", "Vecka", "Tidrapport Start", "Tidrapport Slut", "Tidrapport Tim", "Tidrapport Rast", "Övertid", "Övertid Tim", "Passbeskrivning", "Kommentar vid tidrapportering", "Konsultens övriga uppdrag"})
+				/*    , #"Ändrad typ" = Table.TransformColumnTypes(#"Upphöjda rubriker",{{"Konsult-ID", Int64.Type}, {"ICA-ID", Int64.Type}, {"Konsult Förnamn", type text}, {"Konsult Efternamn", type text}, {"Arbetsställe", type text}, {"Avdelning", type text}, {"Status TimeKey", type text}, {"Uppdragsnr", Int64.Type}, {"Arbetsdag", type date}, {"Starttid", type time}, {"Sluttid", type text}, {"Rast1 Start", type text}, {"Rast1 Slut", type text}, {"Rast2 Start", type text}, {"Rast2 Slut", type text}, {"Rast3 Start", type time}, {"Rast3 Slut", type time}, {"Passlängd", type time}, {"Veckodag", type text}, {"Beställningstyp", type text}, {"Uppdragsnamn", type text}, {"Arbetstidsmått (tim/vecka)", Int64.Type}, {"Anställning", type text}, {"Behörighet till", type text}, {"Tom kolumn", type any}, {"Passlängd (tim)", type number}, {"Tom kolumn_1", type any}, {"Passnr", Int64.Type}, {"Tom kolumn_2", type any}, {"Kalenderdag", type date}, {"Tom kolumn_3", type any}, {"Status SC", type text}, {"Typ av behov", type text}}) 
+				    , använd_par_för_Studentfil = Table.TransformColumns(#"Ändrad typ", {{"Passlängd (tim)", each _ * Använd_Separat_Studentfil, type number}}) */
+				    , add_fileinfo = Table.AddColumn(Borttagna_kolumner, "Student Filenfo", each Text.From(FileModifiedDate)  & " - " &  FileName, type text)
+				    
+				in
+				    add_fileinfo
+				```
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Table
+

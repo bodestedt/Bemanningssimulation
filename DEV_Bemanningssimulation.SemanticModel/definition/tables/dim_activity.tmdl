@@ -1,0 +1,132 @@
+table dim_activity
+	lineageTag: 740807bb-5a46-440a-bb04-94e2272f39ef
+
+	column Aktivitet_Sim
+		dataType: string
+		lineageTag: 92340778-24ca-41d9-b83e-7ce53c506249
+		summarizeBy: none
+		sourceColumn: Aktivitet_Sim
+
+		annotation SummarizationSetBy = Automatic
+
+	column sort_akt_sim
+		dataType: string
+		lineageTag: eaf0d538-9490-4d8c-8d21-ace641360682
+		summarizeBy: none
+		sourceColumn: sort_akt_sim
+
+		annotation SummarizationSetBy = Automatic
+
+	column Aktivitet_MVV
+		dataType: string
+		lineageTag: 162459e7-8436-4870-8300-0e70244e7541
+		summarizeBy: none
+		sourceColumn: Aktivitet_MVV
+		sortByColumn: sort_akt_mvv
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column sort_akt_mvv
+		dataType: string
+		lineageTag: 042d7dd8-de94-45c8-aae9-153631e9633f
+		summarizeBy: none
+		sourceColumn: sort_akt_mvv
+
+		annotation SummarizationSetBy = Automatic
+
+	column relevant_simulation
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: bf6ea61a-4fd2-43c7-8ddb-517da809ec40
+		summarizeBy: none
+		sourceColumn: relevant_simulation
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Relevant Mall vs Verklig'
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: ac35c882-1bda-4b76-a245-b8ec125de989
+		summarizeBy: none
+		sourceColumn: Relevant Mall vs Verklig
+
+		annotation SummarizationSetBy = Automatic
+
+	column relevant_sim_itopp
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 1931406a-bd9c-4531-8153-d229de14c6d3
+		summarizeBy: none
+		sourceColumn: relevant_sim_itopp
+
+		annotation SummarizationSetBy = Automatic
+
+	column TK_Aktivitet
+		dataType: string
+		lineageTag: 38c1646c-e2df-4472-8366-b8fe869af3fb
+		summarizeBy: none
+		sourceColumn: TK_Aktivitet
+
+		annotation SummarizationSetBy = Automatic
+
+	column Activity_Clean
+		dataType: string
+		lineageTag: 762347ef-a93d-478d-bc2a-2f53354b618d
+		summarizeBy: none
+		sourceColumn: Activity_Clean
+
+		annotation SummarizationSetBy = Automatic
+
+	column Index
+		dataType: int64
+		formatString: 0
+		lineageTag: a175c29b-84f4-4306-b0ff-bca315b80ea1
+		summarizeBy: sum
+		sourceColumn: Index
+
+		annotation SummarizationSetBy = Automatic
+
+	column Duplicate
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: f5ed832d-05c5-4df8-a710-8671645927b9
+		summarizeBy: none
+		sourceColumn: Duplicate
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_activity = m
+		mode: import
+		source = ```
+				let
+				    Källa = Excel.Workbook(File.Contents("C:\Users\txo283\OneDrive - ICA\Flödesoptimering Helsingborg - Documents\TFO\Verktyg\Bemaningssimulation\Aktivitetsmapping_PS.xlsx"), null, true)
+				    , aktivitets_Sheet = Källa{[Item="aktiviteter",Kind="Sheet"]}[Data],
+				    #"Borttagna kolumner" = Table.RemoveColumns(aktivitets_Sheet,{"Column9", "Column10", "Column11"})
+				//    , ändrad_typ = Table.TransformColumnTypes(aktivitets_Sheet,{{"Column1", type text}, {"Column2", type text}, {"Column3", type text}})
+				    , upphöjda_rubriker = Table.PromoteHeaders(#"Borttagna kolumner", [PromoteAllScalars=true])
+				    , ta_bort_tomma = Table.SelectRows(upphöjda_rubriker, each [TK_Aktivitet] <> null and [TK_Aktivitet] <> "")
+				    , ta_bort_minus = Table.AddColumn(ta_bort_tomma, "Activity_Clean",  each fnRemoveLeadingMinus([TK_Aktivitet]), type text)              
+				    , spec_boolean = Table.TransformColumnTypes(ta_bort_minus, {{"relevant_simulation", type logical}, {"Relevant Mall vs Verklig", type logical}
+				        , {"relevant_sim_itopp", type logical}})   
+				    , sorted = Table.Sort(
+				        spec_boolean,{{"Activity_Clean", Order.Ascending}}
+				        )
+				    , add_index = Table.AddIndexColumn(sorted, "Index", 0, 1 , Int64.Type)
+				    , add_duplicate = Table.AddColumn(add_index,"Duplicate",
+				        each
+				            let NextValue = try add_index[Activity_Clean]{[Index] + 1} otherwise null
+				            in
+				                [Activity_Clean] = NextValue,
+				        type logical
+				    )
+				    , Filtrerade_rader = Table.SelectRows(add_duplicate, each [Duplicate] =false)
+				in
+				    Filtrerade_rader
+				```
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Table
+

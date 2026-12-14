@@ -1,0 +1,68 @@
+createOrReplace
+
+	relationship d083435a-f3ed-3942-9fe4-9d4b20e54387
+		fromColumn: TK_Egenvald_Aktivitetstilldelning.'Aktivitetstilldelning: namn'
+		toColumn: dim_activity.TK-Aktivitet
+
+	relationship 113f193e-03eb-caa2-524d-fec4e2fa6311
+		fromColumn: TK_Aktivitetstilldelning.'Aktivitetstilldelning: namn'
+		toColumn: dim_activity.TK-Aktivitet
+
+	relationship 7ee7e6c6-69ae-c716-3579-f680894dc2ce
+		fromColumn: TK_Utlastning_FörraVeckan.'Aktivitetstilldelning: namn'
+		toColumn: dim_activity.TK-Aktivitet
+
+	relationship 521e1019-e0f4-9a44-541a-c0bdf65b4a0c
+		fromColumn: behovsmallar.Aktivitet
+		toColumn: dim_activity.TK-Aktivitet
+
+	relationship 74002f08-6c40-a5f5-9e3b-7524a5cceec0
+		crossFilteringBehavior: bothDirections
+		toCardinality: many
+		fromColumn: TK_Aktuell_Frånvaro.Avdelning_Sim
+		toColumn: VP_Frånvaroprognos.Avdelning_Sim
+
+	relationship f4b7a04f-0223-a8e1-226f-b7dd2e2aaa70
+		fromColumn: SC_bokning.Uppdragsnamn
+		toColumn: dim_sim_avdelning.Avdelning_SC
+
+	relationship 5280ad1e-e439-ac0d-8a3b-386caf9ed7f6
+		fromColumn: dim_sim_avdelning.TK_Aktivitet
+		toColumn: dim_activity.TK-Aktivitet
+
+	relationship a69399dc-3928-0cc6-6214-d58f014c602f
+		fromColumn: VP_Dagsvolymer.Datum
+		toColumn: fxt_Calendar.Date
+
+	relationship 9c0f3109-8a0e-f11e-e5e0-459891b03b05
+		fromColumn: TK_Aktivitetstilldelning.Datum
+		toColumn: fxt_Calendar.Date
+
+	relationship 39c11d8c-a9c4-2fec-a356-972b55880836
+		fromColumn: TK_Utlastning_FörraVeckan.DatumPlus7
+		toColumn: fxt_Calendar.Date
+
+	relationship bfc20529-48ba-3fa4-b518-495b4c960d4a
+		fromColumn: VP_Frånvaroprognos.Datum
+		toColumn: fxt_Calendar.Date
+
+	relationship 9494bb3f-f8d3-d9e2-c4e3-7ae23339d57e
+		fromColumn: behovsmallar.Date
+		toColumn: fxt_Calendar.Date
+
+	relationship 4caa1c07-c81b-73fe-a80a-a61e293a8de0
+		fromColumn: TK_Aktuell_Frånvaro.Datum
+		toColumn: fxt_Calendar.Date
+
+	relationship 38e81b7c-5800-4485-125b-5feda5905102
+		fromColumn: SC_bokning.Arbetsdag
+		toColumn: fxt_Calendar.Date
+
+	relationship 4f1389de-ebcb-83a0-09e0-3f3dcb303320
+		fromColumn: VP_Frånvaroprognos.Avdelning_Sim
+		toColumn: Avdelning_Simulation.Avdelning
+
+	relationship ebc379c1-562c-55cb-0e00-224170cd728f
+		fromColumn: dim_activity.Aktivitet_Sim
+		toColumn: Avdelning_Simulation.Avdelning
+

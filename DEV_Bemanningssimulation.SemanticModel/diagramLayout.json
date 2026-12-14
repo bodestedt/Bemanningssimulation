@@ -1,0 +1,262 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 292.3368462854686,
+        "y": 470.19876284665042
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 272.85141430065011,
+            "y": 728.480793474373
+          },
+          "nodeIndex": "fxt_Calendar",
+          "nodeLineageTag": "3bc768c8-cb7f-4c36-afdb-9f9074ec6cb2",
+          "size": {
+            "height": 200,
+            "width": 145
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 566.86946784417785,
+            "y": 333.63690117291173
+          },
+          "nodeIndex": "TK_Aktivitetstilldelning",
+          "nodeLineageTag": "8c27028e-a8e3-46eb-811c-a78b9b851b1a",
+          "size": {
+            "height": 128,
+            "width": 240
+          },
+          "zIndex": 7,
+          "expandedHeight": 272
+        },
+        {
+          "location": {
+            "x": 906.705731791533,
+            "y": 689.76953593831126
+          },
+          "nodeIndex": "dim_activity",
+          "nodeLineageTag": "740807bb-5a46-440a-bb04-94e2272f39ef",
+          "size": {
+            "height": 196.95019352429767,
+            "width": 204.97175798184253
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 573.79384882285979,
+            "y": 875.34949646830273
+          },
+          "nodeIndex": "behovsmallar",
+          "nodeLineageTag": "1064c362-33b6-4f06-b18b-8d0a33aeb191",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 9,
+          "expandedHeight": 243.72753947762328
+        },
+        {
+          "location": {
+            "x": 1994.9753766915669,
+            "y": 569.15386612680982
+          },
+          "nodeIndex": "M_Calendar",
+          "nodeLineageTag": "a41793c6-0caf-4968-9753-f6bcec07d099",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 2,
+          "expandedHeight": 128
+        },
+        {
+          "location": {
+            "x": 1561.1545857123162,
+            "y": 999.9491966886842
+          },
+          "nodeIndex": "SC_bokning",
+          "nodeLineageTag": "33db1fe0-0452-427b-922f-66b19760a87a",
+          "size": {
+            "height": 193,
+            "width": 234
+          },
+          "zIndex": 10
+        },
+        {
+          "location": {
+            "x": 1989.4734268037778,
+            "y": 102.60678042763801
+          },
+          "nodeIndex": "Veckoplanering_Source",
+          "nodeLineageTag": "00c67ab9-9742-4c8d-8c9a-f59873177273",
+          "size": {
+            "height": 145,
+            "width": 234
+          },
+          "zIndex": 14
+        },
+        {
+          "location": {
+            "x": 1991.4251397974281,
+            "y": 253.03253214432146
+          },
+          "nodeIndex": "Source_MallvsVerklig",
+          "nodeLineageTag": "26671a03-5258-4bbc-afd3-d5a9f20b1e2d",
+          "size": {
+            "height": 145,
+            "width": 234.00000000000045
+          },
+          "zIndex": 15
+        },
+        {
+          "location": {
+            "x": 1553.9153122246357,
+            "y": 829.93159942376371
+          },
+          "nodeIndex": "Itopp_Alla_Arbetsmoment",
+          "nodeLineageTag": "c3595b4f-668e-4504-9ef4-9caf94304bfa",
+          "size": {
+            "height": 128,
+            "width": 239.73556487922519
+          },
+          "zIndex": 5,
+          "expandedHeight": 457.5
+        },
+        {
+          "location": {
+            "x": 1996.5689347993762,
+            "y": 729.93188686695
+          },
+          "nodeIndex": "fxt_Measures",
+          "nodeLineageTag": "1be94674-cfd1-46f6-834c-0d31ad8afb2f",
+          "size": {
+            "height": 72,
+            "width": 234
+          },
+          "zIndex": 1,
+          "expandedHeight": 145
+        },
+        {
+          "location": {
+            "x": 1560.7909513024638,
+            "y": 626.57135114105267
+          },
+          "nodeIndex": "VP_Frånvaroprognos",
+          "nodeLineageTag": "bce3d492-3598-4875-910a-5f142cff70ca",
+          "size": {
+            "height": 153.58500343283686,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 1249.5909116199412,
+            "y": 1003.0506174243344
+          },
+          "nodeIndex": "dim_SC_avdelning",
+          "nodeLineageTag": "2dfdee29-8b24-4169-bc9e-3e9afb2d4f06",
+          "size": {
+            "height": 374.69820684832223,
+            "width": 234
+          },
+          "zIndex": 18
+        },
+        {
+          "location": {
+            "x": 1162.299064993304,
+            "y": 689.53902302719644
+          },
+          "nodeIndex": "dim_Avdelning_Simulation",
+          "size": {
+            "height": 155.01583733830967,
+            "width": 234
+          },
+          "zIndex": 13
+        },
+        {
+          "location": {
+            "x": 1563.9637488894364,
+            "y": 463.43520684458412
+          },
+          "nodeIndex": "TK_Aktuell_Frånvaro",
+          "nodeLineageTag": "5fa256b3-5710-4ac0-9156-928fb6ecb704",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 11,
+          "expandedHeight": 272
+        },
+        {
+          "location": {
+            "x": 1993.193080863105,
+            "y": 406.94197879020248
+          },
+          "nodeIndex": "qry_studentfil",
+          "nodeLineageTag": "7c70468d-0b95-4c42-ac70-1552d8560d3b",
+          "size": {
+            "height": 72,
+            "width": 234
+          },
+          "zIndex": 16,
+          "expandedHeight": 145
+        },
+        {
+          "location": {
+            "x": 576.9645531066343,
+            "y": 137.81713108254286
+          },
+          "nodeIndex": "TK_Frånvaro_Import",
+          "nodeLineageTag": "23df52a4-204f-4dd9-94fd-3d853d12afd0",
+          "size": {
+            "height": 173.21706224058931,
+            "width": 234
+          },
+          "zIndex": 12
+        },
+        {
+          "location": {
+            "x": 568.8096948788467,
+            "y": 484.80473501733366
+          },
+          "nodeIndex": "TK_Ref_Aktivitetstilldelning",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 17,
+          "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 901.19542182618738,
+            "y": 1230.0093574807595
+          },
+          "nodeIndex": "Itopp_Historie",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 224
+        }
+      ],
+      "name": "Alla tabeller",
+      "zoomValue": 56.373325889556071,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Alla tabeller",
+  "defaultDiagram": "Alla tabeller"
+}

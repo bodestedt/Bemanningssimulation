@@ -1,0 +1,243 @@
+table behovsmallar
+	lineageTag: 1064c362-33b6-4f06-b18b-8d0a33aeb191
+
+	column Date
+		dataType: dateTime
+		formatString: yy-mm-dd
+		lineageTag: 18073be7-95bb-4068-9ac5-4c9811344920
+		summarizeBy: none
+		sourceColumn: Date
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Aktivitet
+		dataType: string
+		lineageTag: a3057fcf-2279-4f37-b825-0b4372c87413
+		summarizeBy: none
+		sourceColumn: Aktivitet
+
+		annotation SummarizationSetBy = Automatic
+
+	column AktivitetPS
+		dataType: string
+		lineageTag: cca9697a-5dd7-460d-913f-5ee45787f859
+		summarizeBy: none
+		sourceColumn: AktivitetPS
+
+		annotation SummarizationSetBy = Automatic
+
+	column Dag
+		dataType: string
+		lineageTag: 47c5987b-efe9-4c01-87cd-b5bb3041ff81
+		summarizeBy: none
+		sourceColumn: Dag
+
+		annotation SummarizationSetBy = Automatic
+
+	column Start
+		dataType: string
+		lineageTag: ffb4d643-9366-467c-b8df-b43039e3b48e
+		summarizeBy: none
+		sourceColumn: Start
+
+		annotation SummarizationSetBy = Automatic
+
+	column Slut
+		dataType: dateTime
+		formatString: Long Time
+		lineageTag: e19171f5-3234-49e5-a9d7-c1af9dca0387
+		summarizeBy: none
+		sourceColumn: Slut
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Time
+
+	column Netto
+		dataType: dateTime
+		formatString: Long Time
+		lineageTag: 8d2c99e0-e5b2-408e-a313-81a8d563cf12
+		summarizeBy: none
+		sourceColumn: Netto
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Time
+
+	column Antal_Medarbetare
+		dataType: double
+		lineageTag: c1611363-7d5c-4e29-8867-fa89e43ab91d
+		summarizeBy: sum
+		sourceColumn: Antal_Medarbetare
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Timmar
+		dataType: double
+		lineageTag: 2e3f5846-c6c5-4e61-a34c-a8328ff797ba
+		summarizeBy: sum
+		sourceColumn: Timmar
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Rast Start'
+		dataType: dateTime
+		formatString: Long Time
+		lineageTag: 3284029a-24de-4bbd-ae7d-6a8bdb654c28
+		summarizeBy: none
+		sourceColumn: Rast Start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Time
+
+	column 'Rast Slut'
+		dataType: dateTime
+		formatString: Long Time
+		lineageTag: 5899e706-0bb1-4955-a16b-eeaddecebdd9
+		summarizeBy: none
+		sourceColumn: Rast Slut
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Time
+
+	column Rastlängd
+		dataType: dateTime
+		formatString: Long Time
+		lineageTag: 8ad499d4-8d6d-48f2-8c7e-a465a9364667
+		summarizeBy: none
+		sourceColumn: Rastlängd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Time
+
+	column Weekday
+		dataType: string
+		lineageTag: 3f0776d9-8fa1-4a82-92df-fbdcfd1c917f
+		summarizeBy: none
+		sourceColumn: Weekday
+
+		annotation SummarizationSetBy = Automatic
+
+	column weekday_nbr
+		dataType: int64
+		formatString: 0
+		lineageTag: cc048749-00b4-4767-ae32-8ce1c034d6f5
+		summarizeBy: sum
+		sourceColumn: weekday_nbr
+
+		annotation SummarizationSetBy = Automatic
+
+	column AktivitetTyp
+		dataType: string
+		lineageTag: 1bbdc440-f7b3-438b-bb30-e9ebee916540
+		summarizeBy: none
+		sourceColumn: AktivitetTyp
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fil Mallar'
+		dataType: string
+		lineageTag: 0425fb4d-bb54-4832-b94d-d04b1c5e2f3e
+		summarizeBy: none
+		sourceColumn: Fil Mallar
+
+		annotation SummarizationSetBy = Automatic
+
+	column SorteringAktivitet
+		dataType: int64
+		formatString: 0
+		lineageTag: c78b7ce3-7df7-49a8-a0ec-bd833c56539f
+		summarizeBy: sum
+		sourceColumn: SorteringAktivitet
+
+		annotation SummarizationSetBy = Automatic
+
+	column DefaultBehovsSchema = "0-Veckoschema-Default-Behov"
+		lineageTag: 199bb00b-2943-4f49-aa72-edbbdd234d65
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column DefaultBehovStart = "01:23"
+		lineageTag: 8c7519da-35c6-4b3e-a951-ff414d2dedbc
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition behovsmallar = m
+		mode: import
+		source = ```
+				let
+				    mallar = Table.Combine({
+				        fn_mallar("Monday", "Måndag", 1) 
+				        , fn_mallar("Tuesday", "Tisdag", 2) 
+				        , fn_mallar("Wednesday", "Onsdag", 3) 
+				        , fn_mallar("Thursday", "Torsdag", 4) 
+				        , fn_mallar("Friday", "Fredag", 5)
+				        , fn_mallar("Saturday", "Lördag", 6) 
+				        , fn_mallar("Sunday", "Söndag", 7) 
+				    }),
+				
+				
+				//    mallar = Table.Combine({mall_måndag, mall_tisdag, mall_onsdag, mall_torsdag, mall_fredag, mall_lördag, mall_söndag}),
+				    Ändrad_typ = Table.TransformColumnTypes(mallar,{{"Antal_Medarbetare", type number}}), 
+				    lägg_till_timmar = Table.AddColumn(Ändrad_typ, "Timmar", each Number.Round(Number.From([Netto])*24 * [Antal_Medarbetare], 2), type number),
+				    add_aktivitet_typ = Table.AddColumn(
+				        lägg_till_timmar, 
+				        "AktivitetTyp",
+				        each try Text.BetweenDelimiters([Aktivitet], "-", "-") otherwise null, type text),
+				    add_AktivitetPS = Table.AddColumn(add_aktivitet_typ, 
+				        "AktivitetPS",
+				        each if [AktivitetTyp] = "Färsk" or [AktivitetTyp] = "F&G" then "FoF" else 
+				        if [AktivitetTyp] = "Blommor" then "LBB" else [AktivitetTyp],type text),
+				    #"Omsorterade kolumner" = Table.ReorderColumns(add_AktivitetPS,{"Aktivitet", "AktivitetPS","Dag","Start", "Slut", "Netto",  "Antal_Medarbetare", "Timmar", "Rast Start", "Rast Slut", "Rastlängd",  "Weekday", "weekday_nbr", "AktivitetTyp", "Fil Mallar"}),
+				    sortering_aktivitet = Table.AddColumn(#"Omsorterade kolumner",  "SorteringAktivitet", 
+				        each if [AktivitetPS] = "LBB" then 1 else 
+				            if [AktivitetPS] = "LB" then 2 else 
+				            if [AktivitetPS] = "Kol" then 3 else 
+				            if [AktivitetPS] = "FoF" then 4 else
+				            if [AktivitetPS] = "Frys" then 5 else null, Int64.Type)
+				    , lower = Table.TransformColumns(sortering_aktivitet,{{"Dag", each Text.Lower(_), type text}
+				                                                        , {"Aktivitet", each fnRemoveLeadingMinus(_), type text}})
+				    , Merged =
+				        Table.NestedJoin(
+				            M_Calendar,
+				            {"DagNr"},
+				            lower,
+				            {"weekday_nbr"},
+				            "DemandTable",
+				            JoinKind.LeftOuter
+				        ), 
+				
+				expanded =
+				    Table.ExpandTableColumn(
+				        Merged,
+				        "DemandTable"
+				
+				        , Table.ColumnNames(lower)
+				        , Table.ColumnNames(lower)
+				    )
+				    , del_dagnr = Table.RemoveColumns(expanded,{"DagNr"}),
+				    #"Ändrad typ" = Table.TransformColumns(del_dagnr,{{"Start", each Time.ToText((_), "HH:mm"), type text}})
+				
+				in
+				    #"Ändrad typ"
+				```
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Table
+

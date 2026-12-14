@@ -1,0 +1,29 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "1495b5c32ae607b5977b",
+  "displayName": "Inställningar",
+  "displayOption": "FitToWidth",
+  "height": 720,
+  "width": 1280,
+  "pageBinding": {
+    "name": "f249823196aa304bd843",
+    "type": "Default",
+    "parameters": [],
+    "referenceScope": "CrossReport"
+  },
+  "objects": {
+    "outspacePane": [
+      {
+        "properties": {
+          "width": {
+            "expr": {
+              "Literal": {
+                "Value": "265L"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

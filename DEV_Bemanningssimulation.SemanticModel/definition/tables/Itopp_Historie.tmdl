@@ -1,0 +1,775 @@
+table Itopp_Historie
+	lineageTag: d8ad0f8e-30fa-4eae-a470-1a7f2a8b79d6
+
+	column LE
+		dataType: int64
+		formatString: 0
+		lineageTag: f3261b2a-86bc-470f-ab93-d7e87f6a8751
+		summarizeBy: sum
+		sourceColumn: LE
+
+		annotation SummarizationSetBy = Automatic
+
+	column Itopp_Activity
+		dataType: string
+		lineageTag: 5632a166-ebb9-4bab-a8a4-ec8aca078f2e
+		summarizeBy: none
+		sourceColumn: Itopp_Activity
+
+		annotation SummarizationSetBy = Automatic
+
+	column Datum
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a4e17e82-fb17-40cd-a2f4-001606ad0425
+		summarizeBy: none
+		sourceColumn: Datum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Behovstimmar_max
+		dataType: double
+		lineageTag: be8aeae3-a05e-49af-9fa4-31e84902203d
+		summarizeBy: sum
+		sourceColumn: Behovstimmar_max
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Behovstimmar_min
+		dataType: double
+		lineageTag: 5ead3865-0e00-4945-965c-f5bbafa259c9
+		summarizeBy: sum
+		sourceColumn: Behovstimmar_min
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Behovsvolym_max
+		dataType: int64
+		formatString: 0
+		lineageTag: 375634c3-bc54-4b36-bcab-7fbc9d25a3b9
+		summarizeBy: sum
+		sourceColumn: Behovsvolym_max
+
+		annotation SummarizationSetBy = Automatic
+
+	column Behovsvolym_min
+		dataType: int64
+		formatString: 0
+		lineageTag: 96001502-5712-49a2-bd25-6234b1fb6750
+		summarizeBy: sum
+		sourceColumn: Behovsvolym_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column Planerade_timmar
+		dataType: double
+		lineageTag: 7d8cdf50-42bc-40e4-8dfa-56f6f66429ce
+		summarizeBy: sum
+		sourceColumn: Planerade_timmar
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Arbete_gjort_timmar
+		dataType: double
+		lineageTag: a874dbc2-5344-4816-89a0-91e6c099e29b
+		summarizeBy: sum
+		sourceColumn: Arbete_gjort_timmar
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Arbete_gjort_volym
+		dataType: double
+		lineageTag: 1f588a72-73cc-408f-b063-12ab7ed99e52
+		summarizeBy: sum
+		sourceColumn: Arbete_gjort_volym
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Planerad_hastighet
+		dataType: double
+		lineageTag: 4f54d78f-e11c-43aa-b6ba-79de4212b4d7
+		summarizeBy: sum
+		sourceColumn: Planerad_hastighet
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Faktisk_hastighet
+		dataType: double
+		lineageTag: a2b1ef79-b092-4e58-a6b2-a5ddde0af270
+		summarizeBy: sum
+		sourceColumn: Faktisk_hastighet
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Ackumulerad_volym
+		dataType: double
+		lineageTag: 25b5ff31-e5d0-4831-96ac-f4663c0bf4f9
+		summarizeBy: sum
+		sourceColumn: Ackumulerad_volym
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Column1
+		dataType: string
+		lineageTag: 77dd7df3-9ccd-45ee-ab07-c7f5cc58749f
+		summarizeBy: none
+		sourceColumn: Column1
+
+		annotation SummarizationSetBy = Automatic
+
+	column Timme
+		dataType: int64
+		formatString: 0
+		lineageTag: 34ffa11c-9949-45d1-90a4-8dd9279820a9
+		summarizeBy: sum
+		sourceColumn: Timme
+
+		annotation SummarizationSetBy = Automatic
+
+	column Minut
+		dataType: int64
+		formatString: 0
+		lineageTag: 7301e0f3-0ef3-4597-820a-c3c0cb57b817
+		summarizeBy: sum
+		sourceColumn: Minut
+
+		annotation SummarizationSetBy = Automatic
+
+	column activity_clean
+		dataType: string
+		lineageTag: 89125999-a034-4a2e-8ff3-52b6ad317b45
+		summarizeBy: none
+		sourceColumn: activity_clean
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Itopp_Historie = m
+		mode: import
+		source = ```
+				let
+				    Källa =
+				        SharePoint.Files(
+				            "https://icacorp.sharepoint.com/sites/GRP-FlodesoptimeringHelsingborg/",
+				            [ApiVersion = 15]
+				        ),
+				
+				    dateToday =
+				        Date.From(DateTime.LocalNow()),
+				
+				    // Monday of the current, incomplete week
+				    currentWeekStart =
+				        Date.StartOfWeek(
+				            dateToday,
+				            Day.Monday
+				        ),
+				
+				    // Monday of the earliest complete week to import
+				    startDate =
+				        Date.AddWeeks(
+				            currentWeekStart,
+				            -Antal_Veckor_Tillbakablick_Behov
+				        ),
+				
+				    // Sunday of the latest complete week
+				        
+				    endDate = dateToday 
+				/*        Date.AddDays(
+				            currentWeekStart,
+				            -1
+				        ), 
+				*/
+				    , FilterFiles =
+				        Table.SelectRows(
+				            Källa,
+				            each
+				                Text.Contains(
+				                    [Folder Path],
+				                    "/Shared Documents/Robotkonto/ITOPP/DE Helsingborg/Arbetsmoment/"
+				                )
+				                and Text.StartsWith(
+				                    [Name],
+				                    "Alla_Arbetsmoment",
+				                    Comparer.OrdinalIgnoreCase
+				                )
+				                and Text.Lower([Extension]) = ".csv"
+				                and Date.From([Date modified]) >= startDate
+				                and Date.From([Date modified]) <= endDate
+				        ),
+				
+				    AddFileDate =
+				        Table.AddColumn(
+				            FilterFiles,
+				            "FileDate",
+				            each Date.From([Date modified]),
+				            type date
+				        ),
+				
+				    // Sort newest file first within each date
+				    SortFiles =
+				        Table.Sort(
+				            AddFileDate,
+				            {
+				                {"FileDate", Order.Ascending},
+				                {"Date modified", Order.Descending},
+				                {"Name", Order.Descending}
+				            }
+				        ),
+				
+				    // Buffer ensures Table.Distinct keeps the first,
+				    // newest file for each FileDate
+				    OneFilePerDate =
+				        Table.Distinct(
+				            Table.Buffer(SortFiles),
+				            {"FileDate"}
+				        ),
+				
+				    ParseFiles =
+				        Table.AddColumn(
+				            OneFilePerDate,
+				            "Data",
+				            each
+				                let
+				                    FileDate =
+				                        [FileDate],
+				
+				                    ImporteradCSV =
+				                        Csv.Document(
+				                            Binary.Buffer([Content]),
+				                            [
+				                                Delimiter = ";",
+				                                Columns = 15,
+				                                Encoding = 1252,
+				                                QuoteStyle = QuoteStyle.None
+				                            ]
+				                        ),
+				
+				                    UpphöjdaRubriker =
+				                        Table.PromoteHeaders(
+				                            ImporteradCSV,
+				                            [PromoteAllScalars = true]
+				                        ),
+				
+				                    DatumSomDatum =
+				                        Table.TransformColumnTypes(
+				                            UpphöjdaRubriker,
+				                            {
+				                                {"Datum", type date}
+				                            },
+				                            "sv-SE"
+				                        ),
+				                    FiltreraPåFilensDatum =
+				                        if FileDate = dateToday then
+				                            Table.SelectRows(
+				                                DatumSomDatum,
+				                                each [Datum] >= startDate
+				                            )
+				                        else
+				                            Table.SelectRows(
+				                                DatumSomDatum,
+				                                each
+				                                    [Datum] = FileDate
+				                                    and [Datum] >= startDate
+				                                    and [Datum] <= endDate
+				                            )
+				/*                    FiltreraPåFilensDatum =
+				                        Table.SelectRows(
+				                            DatumSomDatum,
+				                            each
+				                                [Datum] = FileDate
+				                                and [Datum] >= startDate
+				                                and [Datum] <= endDate
+				                        )*/
+				                in
+				                    FiltreraPåFilensDatum,
+				            type table
+				        ),
+				
+				    KombineradData =
+				        if Table.IsEmpty(ParseFiles) then
+				            #table(
+				                {
+				                    "LE",
+				                    "Namn",
+				                    "Datum",
+				                    "Tid",
+				                    "Behovstimmar_max",
+				                    "Behovstimmar_min",
+				                    "Behovsvolym_max",
+				                    "Behovsvolym_min",
+				                    "Planerade_timmar",
+				                    "Arbete_gjort_timmar",
+				                    "Arbete_gjort_volym",
+				                    "Planerad_hastighet",
+				                    "Faktisk_hastighet",
+				                    "Ackumulerad_volym",
+				                    ""
+				                },
+				                {}
+				            )
+				        else
+				            Table.Combine(ParseFiles[Data]),
+				
+				    Ändrad_typ =
+				        Table.TransformColumnTypes(
+				            KombineradData,
+				            {
+				                {"LE", Int64.Type},
+				                {"Namn", type text},
+				                {"Datum", type date},
+				                {"Tid", type time},
+				                {"Behovstimmar_max", type number},
+				                {"Behovstimmar_min", type number},
+				                {"Behovsvolym_max", Int64.Type},
+				                {"Behovsvolym_min", Int64.Type},
+				                {"Planerade_timmar", type number},
+				                {"Arbete_gjort_timmar", type number},
+				                {"Arbete_gjort_volym", type number},
+				                {"Planerad_hastighet", type number},
+				                {"Faktisk_hastighet", type number},
+				                {"Ackumulerad_volym", type number},
+				                {"", type text}
+				            },
+				            "sv-SE"
+				        ),
+				
+				    Tid_som_text =
+				        Table.TransformColumnTypes(
+				            Ändrad_typ,
+				            {
+				                {"Tid", type text}
+				            },
+				            "sv-SE"
+				        ),
+				
+				    Dela_upp_kolumn_efter_avgränsare =
+				        Table.SplitColumn(
+				            Tid_som_text,
+				            "Tid",
+				            Splitter.SplitTextByDelimiter(
+				                ":",
+				                QuoteStyle.Csv
+				            ),
+				            {
+				                "Tid.1",
+				                "Tid.2"
+				            }
+				        ),
+				
+				    Ändrad_typ1 =
+				        Table.TransformColumnTypes(
+				            Dela_upp_kolumn_efter_avgränsare,
+				            {
+				                {"Tid.1", Int64.Type},
+				                {"Tid.2", Int64.Type}
+				            }
+				        ),
+				
+				    Omdöpta_kolumner =
+				        Table.RenameColumns(
+				            Ändrad_typ1,
+				            {
+				                {"Tid.1", "Timme"},
+				                {"Tid.2", "Minut"}
+				            }
+				        ),
+				
+				    clean_activity =
+				        Table.AddColumn(
+				            Omdöpta_kolumner,
+				            "activity_clean",
+				            each fnRemoveLeadingMinus([Namn]),
+				            type text
+				        ),
+				
+				    rename_itopp_activity =
+				        Table.RenameColumns(
+				            clean_activity,
+				            {
+				                {"Namn", "Itopp_Activity"}
+				            }
+				        )
+				in
+				    rename_itopp_activity
+				/*
+				let
+				    Källa =
+				        SharePoint.Files(
+				            "https://icacorp.sharepoint.com/sites/GRP-FlodesoptimeringHelsingborg/",
+				            [ApiVersion = 15]
+				        ),
+				
+				    dateToday =
+				        Date.From(DateTime.LocalNow()),
+				
+				    startDate =
+				        Date.AddDays(
+				            dateToday,
+				            -7 * Antal_Veckor_Tillbakablick_Behov - 1
+				        ),
+				
+				    FilterFiles =
+				        Table.SelectRows(
+				            Källa,
+				            each
+				                Text.Contains(
+				                    [Folder Path],
+				                    "/Shared Documents/Robotkonto/ITOPP/DE Helsingborg/Arbetsmoment/"
+				                )
+				                and Text.StartsWith(
+				                    [Name],
+				                    "Alla_Arbetsmoment",
+				                    Comparer.OrdinalIgnoreCase
+				                )
+				                and Text.Lower([Extension]) = ".csv"
+				                and Date.From([Date modified]) >= startDate
+				                and Date.From([Date modified]) <= dateToday
+				                and (
+				                    [Attributes]?[Hidden]? <> true
+				                )
+				        ),
+				
+				    LäggTillFildatum =
+				        Table.AddColumn(
+				            FilterFiles,
+				            "FileDate",
+				            each Date.From([Date modified]),
+				            type date
+				        ),
+				
+				    SorteraFiler =
+				        Table.Sort(
+				            LäggTillFildatum,
+				            {
+				                {"FileDate", Order.Ascending},
+				                {"Date modified", Order.Descending},
+				                {"Name", Order.Ascending}
+				            }
+				        ),
+				
+				    BuffradeFiler =
+				        Table.Buffer(
+				            SorteraFiler
+				        ),
+				
+				    EnFilPerDatum =
+				        Table.Distinct(
+				            BuffradeFiler,
+				            {"FileDate"}
+				        ),
+				
+				    ParseFiles =
+				        Table.AddColumn(
+				            EnFilPerDatum,
+				            "Data",
+				            each
+				                let
+				                    FileDate =
+				                        [FileDate],
+				
+				                    ImporteradCSV =
+				                        Csv.Document(
+				                            Binary.Buffer([Content]),
+				                            [
+				                                Delimiter = ";",
+				                                Columns = 15,
+				                                Encoding = 1252,
+				                                QuoteStyle = QuoteStyle.None
+				                            ]
+				                        ),
+				
+				                    UpphöjdaRubriker =
+				                        Table.PromoteHeaders(
+				                            ImporteradCSV,
+				                            [PromoteAllScalars = true]
+				                        ),
+				
+				                    DatumSomDatum =
+				                        Table.TransformColumnTypes(
+				                            UpphöjdaRubriker,
+				                            {
+				                                {"Datum", type date}
+				                            },
+				                            "sv-SE"
+				                        ),
+				
+				                    FiltreraPåFilensDatum =
+				                        Table.SelectRows(
+				                            DatumSomDatum,
+				                            each [Datum] = FileDate
+				                        )
+				                in
+				                    FiltreraPåFilensDatum,
+				            type table
+				        ),
+				
+				    KombineradData =
+				        if Table.IsEmpty(ParseFiles) then
+				            #table(
+				                {
+				                    "LE",
+				                    "Namn",
+				                    "Datum",
+				                    "Tid",
+				                    "Behovstimmar_max",
+				                    "Behovstimmar_min",
+				                    "Behovsvolym_max",
+				                    "Behovsvolym_min",
+				                    "Planerade_timmar",
+				                    "Arbete_gjort_timmar",
+				                    "Arbete_gjort_volym",
+				                    "Planerad_hastighet",
+				                    "Faktisk_hastighet",
+				                    "Ackumulerad_volym",
+				                    ""
+				                },
+				                {}
+				            )
+				        else
+				            Table.Combine(
+				                ParseFiles[Data]
+				            ),
+				
+				    #"Ändrad typ" =
+				        Table.TransformColumnTypes(
+				            KombineradData,
+				            {
+				                {"LE", Int64.Type},
+				                {"Namn", type text},
+				                {"Datum", type date},
+				                {"Tid", type time},
+				                {"Behovstimmar_max", type number},
+				                {"Behovstimmar_min", type number},
+				                {"Behovsvolym_max", Int64.Type},
+				                {"Behovsvolym_min", Int64.Type},
+				                {"Planerade_timmar", type number},
+				                {"Arbete_gjort_timmar", type number},
+				                {"Arbete_gjort_volym", type number},
+				                {"Planerad_hastighet", type number},
+				                {"Faktisk_hastighet", type number},
+				                {"Ackumulerad_volym", type number},
+				                {"", type text}
+				            },
+				            "sv-SE"
+				        ),
+				
+				    Dela_upp_kolumn_efter_avgränsare =
+				        Table.SplitColumn(
+				            Table.TransformColumnTypes(
+				                #"Ändrad typ",
+				                {
+				                    {"Tid", type text}
+				                },
+				                "sv-SE"
+				            ),
+				            "Tid",
+				            Splitter.SplitTextByDelimiter(
+				                ":",
+				                QuoteStyle.Csv
+				            ),
+				            {
+				                "Tid.1",
+				                "Tid.2"
+				            }
+				        ),
+				
+				    Ändrad_typ1 =
+				        Table.TransformColumnTypes(
+				            Dela_upp_kolumn_efter_avgränsare,
+				            {
+				                {"Tid.1", Int64.Type},
+				                {"Tid.2", Int64.Type}
+				            }
+				        ),
+				
+				    Omdöpta_kolumner =
+				        Table.RenameColumns(
+				            Ändrad_typ1,
+				            {
+				                {"Tid.1", "Timme"},
+				                {"Tid.2", "Minut"}
+				            }
+				        ),
+				
+				    clean_activity =
+				        Table.AddColumn(
+				            Omdöpta_kolumner,
+				            "activity_clean",
+				            each fnRemoveLeadingMinus([Namn]),
+				            type text
+				        ),
+				
+				    rename_itopp_activity =
+				        Table.RenameColumns(
+				            clean_activity,
+				            {
+				                {"Namn", "Itopp_Activity"}
+				            }
+				        )
+				
+				in
+				    rename_itopp_activity
+				
+				*/
+				/*
+				let
+				    Källa =
+				        SharePoint.Files(
+				            "https://icacorp.sharepoint.com/sites/GRP-FlodesoptimeringHelsingborg/",
+				            [ApiVersion = 15]
+				        ),
+				
+				    dateToday =
+				        Date.From(DateTime.LocalNow()),
+				
+				    startDate =
+				        Date.AddDays(
+				            dateToday,
+				            -7*Antal_Veckor_Tillbakablick_Behov-1
+				        ),
+				
+				    FilterFiles =
+				        Table.SelectRows(
+				            Källa,
+				            each
+				                Text.Contains(
+				                    [Folder Path],
+				                    "/Shared Documents/Robotkonto/ITOPP/DE Helsingborg/Arbetsmoment/"
+				                )
+				                and Text.StartsWith(
+				                    [Name],
+				                    "Alla_Arbetsmoment",
+				                    Comparer.OrdinalIgnoreCase
+				                )
+				                and Text.Lower([Extension]) = ".csv"
+				                and Date.From([Date modified]) >= startDate
+				                and Date.From([Date modified]) <= dateToday
+				        ),
+				
+				    ParseFiles =
+				        Table.AddColumn(
+				            FilterFiles,
+				            "Data",
+				            each
+				                let
+				                    FileDate =
+				                        Date.From([Date modified]),
+				                    //file_info = Fi 
+				                    ImporteradCSV =
+				                        Csv.Document(
+				                            Binary.Buffer([Content]),
+				                            [
+				                                Delimiter = ";",
+				                                Columns = 15,
+				                                Encoding = 1252,
+				                                QuoteStyle = QuoteStyle.None
+				                            ]
+				                        ),
+				
+				                    UpphöjdaRubriker =
+				                        Table.PromoteHeaders(
+				                            ImporteradCSV,
+				                            [PromoteAllScalars = true]
+				                        ),
+				
+				                    DatumSomDatum =
+				                        Table.TransformColumnTypes(
+				                            UpphöjdaRubriker,
+				                            {
+				                                {"Datum", type date}
+				                            },
+				                            "sv-SE"
+				                        ),
+				
+				                    FiltreraPåFilensDatum =
+				                        Table.SelectRows(
+				                            DatumSomDatum,
+				                            each [Datum] = FileDate
+				                        )
+				                in
+				                    FiltreraPåFilensDatum,
+				            type table
+				        ),
+				
+				    KombineradData =
+				        if Table.IsEmpty(ParseFiles) then
+				            #table(
+				                {
+				                    "LE",
+				                    "Namn",
+				                    "Datum",
+				                    "Tid",
+				                    "Behovstimmar_max",
+				                    "Behovstimmar_min",
+				                    "Behovsvolym_max",
+				                    "Behovsvolym_min",
+				                    "Planerade_timmar",
+				                    "Arbete_gjort_timmar",
+				                    "Arbete_gjort_volym",
+				                    "Planerad_hastighet",
+				                    "Faktisk_hastighet",
+				                    "Ackumulerad_volym",
+				                    ""
+				                },
+				                {}
+				            )
+				        else
+				            Table.Combine(ParseFiles[Data]),
+				
+				    #"Ändrad typ" =
+				        Table.TransformColumnTypes(
+				            KombineradData,
+				            {
+				                {"LE", Int64.Type},
+				                {"Namn", type text},
+				                {"Datum", type date},
+				                {"Tid", type time},
+				                {"Behovstimmar_max", type number},
+				                {"Behovstimmar_min", type number},
+				                {"Behovsvolym_max", Int64.Type},
+				                {"Behovsvolym_min", Int64.Type},
+				                {"Planerade_timmar", type number},
+				                {"Arbete_gjort_timmar", type number},
+				                {"Arbete_gjort_volym", type number},
+				                {"Planerad_hastighet", type number},
+				                {"Faktisk_hastighet", type number},
+				                {"Ackumulerad_volym", type number},
+				                {"", type text}
+				            },
+				            "sv-SE"
+				        )
+				    , Dela_upp_kolumn_efter_avgränsare = Table.SplitColumn(Table.TransformColumnTypes(#"Ändrad typ", {{"Tid", type text}}, "sv-SE"), "Tid", Splitter.SplitTextByDelimiter(":", QuoteStyle.Csv), {"Tid.1", "Tid.2"})
+				    , Ändrad_typ1 = Table.TransformColumnTypes(Dela_upp_kolumn_efter_avgränsare,{{"Tid.1", Int64.Type}, {"Tid.2", Int64.Type}})
+				    , Omdöpta_kolumner = Table.RenameColumns(Ändrad_typ1,{{"Tid.1", "Timme"}, {"Tid.2", "Minut"}})
+				
+				    , clean_activity = Table.AddColumn (Omdöpta_kolumner,"activity_clean", each fnRemoveLeadingMinus([Namn]), type text)
+				    , rename_itopp_activity = Table.RenameColumns(clean_activity, {{"Namn", "Itopp_Activity"}}),
+				    #"Filtrerade rader1" = Table.SelectRows(rename_itopp_activity, each true)
+				in
+				    #"Filtrerade rader1"
+				//    Omdöpta_kolumner
+				
+				*/
+				```
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Table
+

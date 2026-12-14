@@ -1,0 +1,213 @@
+table TK_Ref_Aktivitetstilldelning
+	lineageTag: a6558fed-aa1c-4138-8c93-aaa11cc3288f
+
+	column Aktivitet
+		dataType: string
+		lineageTag: 9c5d87da-91ae-4e35-9cab-8296d7b06eb6
+		summarizeBy: none
+		sourceColumn: Aktivitet
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Starttid - Ref.v.'
+		dataType: string
+		lineageTag: 1af1c073-6785-41e7-8d5a-d3f6c838ffae
+		summarizeBy: none
+		sourceColumn: Starttid - Ref.v.
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Aktivitetstilldelning: slutklockslag'
+		dataType: string
+		lineageTag: 0493f181-3c30-4ac9-9ed7-44edc11968f4
+		summarizeBy: none
+		sourceColumn: Aktivitetstilldelning: slutklockslag
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Aktivitetstilldelning: bruttolängd'
+		dataType: double
+		lineageTag: b284226e-495b-4c33-8222-d68bba7d7320
+		summarizeBy: sum
+		sourceColumn: Aktivitetstilldelning: bruttolängd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column nettolängd
+		dataType: double
+		lineageTag: 054a111e-1807-49cb-9b8a-efdb584c1409
+		summarizeBy: sum
+		sourceColumn: nettolängd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Närvaroprofil: nummer'
+		dataType: int64
+		formatString: 0
+		lineageTag: c4bdd7c6-736d-413a-95ed-eb4d657b6a66
+		summarizeBy: sum
+		sourceColumn: Närvaroprofil: nummer
+
+		annotation SummarizationSetBy = Automatic
+
+	column veckoschema
+		dataType: string
+		lineageTag: d53b9c99-727f-4ab3-8589-b4e55cdfd004
+		summarizeBy: none
+		sourceColumn: veckoschema
+
+		annotation SummarizationSetBy = Automatic
+
+	column Avdelning
+		dataType: string
+		lineageTag: 673065c1-0c28-4040-974d-6be7bf07e0ce
+		summarizeBy: none
+		sourceColumn: Avdelning
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Referens Utlastning'
+		dataType: string
+		lineageTag: b0936e24-0db0-405d-90b8-3a4effccebd1
+		summarizeBy: none
+		sourceColumn: Referens Utlastning
+
+		annotation SummarizationSetBy = Automatic
+
+	column refVecka
+		dataType: int64
+		formatString: 0
+		lineageTag: 9d75f315-7d26-4892-bd8e-70bcf11ec8bb
+		summarizeBy: sum
+		sourceColumn: refVecka
+
+		annotation SummarizationSetBy = Automatic
+
+	column Anställningsnummer
+		dataType: int64
+		formatString: 0
+		lineageTag: 785441b2-d8d7-411a-90d6-b78d56285fec
+		summarizeBy: sum
+		sourceColumn: Anställningsnummer
+
+		annotation SummarizationSetBy = Automatic
+
+	column Activity_Clean
+		dataType: string
+		lineageTag: 60c8c774-40c3-4a47-9e22-87efcfe0b20d
+		summarizeBy: none
+		sourceColumn: Activity_Clean
+
+		annotation SummarizationSetBy = Automatic
+
+	column Anställningsform
+		dataType: string
+		lineageTag: 28de3248-5492-4bf6-b189-3c247bfb8a8b
+		summarizeBy: none
+		sourceColumn: Anställningsform
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: bbbcff9c-438c-4d54-8a3f-0851928662ef
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition TK_Ref_Aktivitetstilldelning = m
+		mode: import
+		source = ```
+				let
+				    Källa = SharePoint.Files("https://icacorp.sharepoint.com/sites/GRP-FlodesoptimeringHelsingborg/",[ApiVersion = 15])
+				    // Try to find UTL file
+				    , UTLFiles =Table.SelectRows(Källa, each Text.Contains([Folder Path], "/Shared Documents/TFO/Verktyg/Bemaningssimulation/ImportPS/") 
+				                                            and Text.StartsWith([Name], "UTL"))
+				    , ChosenFile = if Table.RowCount(UTLFiles) > 0 
+				        then 
+				            let // Use newest UTL file
+				                SortNewest = Table.Sort(UTLFiles, {{"Date modified", Order.Descending}}),
+				                SelectedFile = Table.FirstN(SortNewest, 1){0}
+				            in
+				                SelectedFile
+				        else        // Fallback: use second newest Aktivitetsrapport
+				            let FilterFolder = Table.SelectRows(Källa, each Text.Contains([Folder Path], "/Shared Documents/Robotkonto/TK/DE Helsingborg/TK_aktivitetsrapport/"))
+				                , FilterName  = Table.SelectRows( FilterFolder, each Text.StartsWith([Name], "Aktivitetsrapport_"))
+				                , FilterType = Table.SelectRows(FilterName,each [Extension] = ".xlsx")
+				                , SortNewest = Table.Sort(FilterType, {{"Date modified", Order.Descending}})
+				                , Newest = SortNewest{0},OmitNewest = Table.SelectRows(SortNewest,each [Name] <> Newest[Name])
+				                , SelectedFile = Table.FirstN(OmitNewest, 1){0}
+				            in
+				        SelectedFile
+				
+				    , FileCreatedDate = ChosenFile[Date created]
+				    , FileModifiedDate = ChosenFile[Date modified]
+				    , FileName = ChosenFile[Name]
+				    
+				    , FileBinary = ChosenFile[Content]
+				    , ExcelData = Excel.Workbook(FileBinary, null, true)
+				    , ReportData_Table = ExcelData{[Item="ReportData",Kind="Table"]}[Data]
+				    , tk_aktivitetstilldelning = Table.TransformColumnTypes(ReportData_Table,{{"Datum", type date}, {"Anställningsnummer", Int64.Type}, {"Aktivitetstilldelning: namn", type text}, {"Aktivitetstilldelning: startklockslag", type text}, {"Aktivitetstilldelning: slutklockslag", type text}, {"Aktivitetstilldelning: bruttolängd", type number}, {"Aktivitetstilldelning: nettolängd", type number}, {"Närvaroprofil: nummer", Int64.Type}})
+				/*    , Filter_Utlastning = Table.SelectRows(tk_aktivitetstilldelning, each ([#"Aktivitetstilldelning: namn"] = "-Utlastning-" or [#"Aktivitetstilldelning: namn"] = "-Utlastning- Butikspack" or [#"Aktivitetstilldelning: namn"] = "-Utlastning- Crossdocking" or [#"Aktivitetstilldelning: namn"] = "-Utlastning- Inlåning" or [#"Aktivitetstilldelning: namn"] = "-Utlastning- Saknat Gods" or [#"Aktivitetstilldelning: namn"] = "-Utlastning- ST" or [#"Aktivitetstilldelning: namn"] = "-Utlastning- Styrare" or [#"Aktivitetstilldelning: namn"] = "Utlastning Utb")
+				        ) */
+				    , rename_activity = Table.RenameColumns(tk_aktivitetstilldelning, {{"Aktivitetstilldelning: namn", "Aktivitet"}} )    
+				    , tk_aktivitetstilldelning2 =Table.AddColumn(rename_activity ,"Activity_Clean" , each fnRemoveLeadingMinus([Aktivitet]), type text)
+				    , FirstDate = List.Min(tk_aktivitetstilldelning2[Datum])
+				    , onlyFirstWeek = Table.SelectRows( tk_aktivitetstilldelning2, 
+				                                        each Date.StartOfWeek([Datum], Day.Monday) = Date.StartOfWeek(FirstDate, Day.Monday)
+				                                        /* and 
+				                                        ([Anställningsnummer] < 78000 or [Anställningsnummer] >= 79000) */
+				                                        )
+				    , add_referensVeckonummer = Table.AddColumn(onlyFirstWeek, "refVecka", each Date.WeekOfYear([Datum]) , Int64.Type)                                     
+				    , AddCreatedDate =Table.AddColumn(add_referensVeckonummer,"TK Export Time",each FileModifiedDate,type datetime)
+				    , AddFileName =Table.AddColumn(AddCreatedDate,"FileName",each FileName,type text)
+				    , Add_Fil_o_Datum = Table.AddColumn(AddFileName, "Referens Utlastning", each Text.From([TK Export Time])&" --- "&  [FileName])
+				    
+				    , add_wdnr = Table.AddColumn(Add_Fil_o_Datum, "Veckodagsnummer", each Date.DayOfWeek([Datum], Day.Monday)+1 ,Int64.Type)
+				//    , add_wdnr2 = Table.AddColumn(add_wdnr, "Veckodag", each Date.DayOfWeekName([Datum]) ,type text)
+				    , Borttagna_kolumner = Table.RemoveColumns(add_wdnr,{"Datum"})
+				//------
+				    , Merged =
+				        Table.NestedJoin(
+				            M_Calendar,
+				            {"DagNr"},
+				            Borttagna_kolumner,
+				            {"Veckodagsnummer"},
+				            "refTable",
+				            JoinKind.LeftOuter
+				        ), 
+				
+				expanded =
+				    Table.ExpandTableColumn(
+				        Merged,
+				        "refTable"
+				        , Table.ColumnNames(Borttagna_kolumner)
+				        , Table.ColumnNames(Borttagna_kolumner)
+				    )
+				    , del_dagnr = Table.RemoveColumns(expanded,{"DagNr"})
+				//-----
+				
+				//    , rename_col = Table.RenameColumns(Borttagna_kolumner ,{{"Aktivitetstilldelning: nettolängd", "nettolängd"}, {"Veckoschema: namn", "veckoschema"}}),
+				    , rename_col = Table.RenameColumns(expanded ,{{"Aktivitetstilldelning: nettolängd", "nettolängd"}, {"Veckoschema: namn", "veckoschema"}}),
+				
+				    add_Konsult = Table.AddColumn(rename_col, "Konsult", each [Anställningsnummer]>=78000 and [Anställningsnummer]<79000, Logical.Type),
+				    add_anställingsform = Table.AddColumn(add_Konsult, "Anställningsform", each if [Konsult] then "Konsult" else "ICA"),
+				    rem_Konsult = Table.RemoveColumns(add_anställingsform,{"Konsult", "DagNr", "Veckodagsnummer", "FileName", "TK Export Time", "Veckoschema: nummer"}),
+				    #"Omdöpta kolumner" = Table.RenameColumns(rem_Konsult,{{"Aktivitetstilldelning: startklockslag", "Starttid - Ref.v."}}),
+				    #"Ändrad typ" = Table.TransformColumnTypes(#"Omdöpta kolumner",{{"Date", type date}})
+				in
+				    #"Ändrad typ"
+				```
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Table
+

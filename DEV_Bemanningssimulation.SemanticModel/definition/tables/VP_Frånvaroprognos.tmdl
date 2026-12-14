@@ -1,0 +1,173 @@
+table VP_Frånvaroprognos
+	lineageTag: bce3d492-3598-4875-910a-5f142cff70ca
+
+	column Avdelning_Sim
+		dataType: string
+		lineageTag: a78d5885-f388-402a-b6f6-ee239f5142fc
+		summarizeBy: none
+		sourceColumn: Avdelning_Sim
+
+		annotation SummarizationSetBy = Automatic
+
+	column Veckodag
+		dataType: string
+		lineageTag: f00fd368-447a-4367-8509-36611c662e39
+		summarizeBy: none
+		sourceColumn: Veckodag
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sjukfrånvaro
+		dataType: int64
+		formatString: 0
+		lineageTag: 2f5814b5-340f-4c5d-968a-48cea979b699
+		summarizeBy: sum
+		sourceColumn: Sjukfrånvaro
+
+		annotation SummarizationSetBy = Automatic
+
+	column Datum
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: ba5e5931-97fd-46af-8dfc-fe793e901782
+		summarizeBy: none
+		sourceColumn: Datum
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column 'Fil Frånvaroprognos'
+		dataType: string
+		lineageTag: 998111dc-1054-4679-88d4-f0a9a6bc5a63
+		summarizeBy: none
+		sourceColumn: Fil Frånvaroprognos
+
+		annotation SummarizationSetBy = Automatic
+
+	partition VP_Frånvaroprognos = m
+		mode: import
+		source = ```
+				let
+				    SharedSource = Veckoplanering_Source
+				    , file = SharedSource[File]
+				    , Flikar = SharedSource[Workbook]
+				
+				    , #"Prognos frånvaro" = Flikar{[Name="Prognos frånvaro"]}[Data]
+				
+				
+				    , import = Table.TransformColumnTypes(#"Prognos frånvaro",{{"Column1", type text}, {"Column2", type text}, {"Column3", type text}, {"Column4", type text}, {"Column5", type text}, {"Column6", type text}, {"Column7", type text}, {"Column8", type text}, {"Column9", type text}, {"Column10", type text}, {"Column11", Int64.Type}, {"Column12", type text}, {"Column13", type text}, {"Column14", type text}, {"Column15", type text}, {"Column16", type text}, {"Column17", type text}, {"Column18", type text}, {"Column19", type text}, {"Column20", type text}, {"Column21", type text}, {"Column22", type text}, {"Column23", type text}, {"Column24", type text}, {"Column25", type text}, {"Column26", type text}, {"Column27", type text}, {"Column28", type text}, {"Column29", Int64.Type}, {"Column30", type text}, {"Column31", type text}, {"Column32", type text}, {"Column33", type text}, {"Column34", type text}, {"Column35", type text}, {"Column36", type text}, {"Column37", type text}, {"Column38", Int64.Type}, {"Column39", type text}, {"Column40", type text}, {"Column41", type text}, {"Column42", type text}, {"Column43", type text}, {"Column44", type text}, {"Column45", type text}, {"Column46", type text}, {"Column47", Int64.Type}, {"Column48", type text}, {"Column49", type text}, {"Column50", type text}, {"Column51", type text}, {"Column52", type text}, {"Column53", type text}, {"Column54", type text}, {"Column55", type text}, {"Column56", Int64.Type}, {"Column57", type text}, {"Column58", type text}, {"Column59", type text}, {"Column60", type text}, {"Column61", type text}, {"Column62", type text}, {"Column63", type text}, {"Column64", type text}, {"Column65", Int64.Type}, {"Column66", type text}, {"Column67", type text}, {"Column68", type text}, {"Column69", Int64.Type}, {"Column70", Int64.Type}, {"Column71", Int64.Type}, {"Column72", Int64.Type}, {"Column73", Int64.Type}, {"Column74", Int64.Type}, {"Column75", Int64.Type}, {"Column76", Int64.Type}, {"Column77", type text}, {"Column78", type number}, {"Column79", type number}, {"Column80", type number}, {"Column81", type number}, {"Column82", type number}, {"Column83", type number}, {"Column84", type number}, {"Column85", type text}, {"Column86", type text}, {"Column87", Int64.Type}, {"Column88", type number}, {"Column89", Int64.Type}, {"Column90", Int64.Type}, {"Column91", Int64.Type}, {"Column92", Int64.Type}, {"Column93", Int64.Type}, {"Column94", type text}, {"Column95", Percentage.Type}, {"Column96", Percentage.Type}, {"Column97", Percentage.Type}, {"Column98", Percentage.Type}, {"Column99", Percentage.Type}, {"Column100", Percentage.Type}, {"Column101", Percentage.Type}})
+				
+				    , remove_col = Table.RemoveColumns(import,
+				    {"Column1", "Column2", "Column3", "Column4", "Column5", "Column6", "Column7", "Column8", "Column9", "Column10", "Column11",
+				        "Column20", "Column21",
+				        "Column29", "Column30",
+				        "Column38", "Column39",
+				        "Column47", "Column48",
+				        "Column56", "Column57",
+				        "Column65", "Column66", "Column67", "Column68", "Column69", "Column70",
+				        "Column71", "Column72", "Column73", "Column74", "Column75", "Column76", "Column77", "Column78", "Column79", "Column80",
+				        "Column81", "Column82", "Column83", "Column84", "Column85", "Column86", "Column87", "Column88", "Column89", "Column90",
+				        "Column91", "Column92", "Column93", "Column94", "Column95", "Column96", "Column97", "Column98", "Column99", "Column100", "Column101"}),
+				
+				    remove_row = Table.Skip(remove_col,20),
+				    remove_last_rows = Table.RemoveLastN(remove_row,24),
+				
+				    rename = Table.RenameColumns(remove_last_rows,
+				    {{"Column12", "Vecka"}, {"Column13", "FoF Måndag"}, {"Column14", "FoF Tisdag"}, {"Column15", "FoF Onsdag"}, {"Column16", "FoF Torsdag"}, {"Column17", "FoF Fredag"}, {"Column18", "FoF Lördag"}, {"Column19", "FoF Söndag"}, 
+				     {"Column22",  "Frys Måndag"}, {"Column23",  "Frys Tisdag"}, {"Column24",  "Frys Onsdag"}, {"Column25",  "Frys Torsdag"}, {"Column26",  "Frys Fredag"}, {"Column27", "Frys Lördag"}, {"Column28",  "Frys Söndag"}, 
+				     {"Column31", "Kolonial Måndag"}, {"Column32", "Kolonial Tisdag"}, {"Column33", "Kolonial Onsdag"}, {"Column34", "Kolonial Torsdag"}, {"Column35", "Kolonial Fredag"}, {"Column36", "Kolonial Lördag"}, {"Column37", "Kolonial Söndag"}, 
+				     {"Column40", "LB Måndag"}, {"Column41", "LB Tisdag"}, {"Column42", "LB Onsdag"}, {"Column43", "LB Torsdag"}, {"Column44", "LB Fredag"}, {"Column45", "LB Lördag"}, {"Column46", "LB Söndag"}, 
+				     {"Column49", "Blommor Måndag"}, {"Column50", "Blommor Tisdag"}, {"Column51", "Blommor Onsdag"}, {"Column52", "Blommor Torsdag"}, {"Column53", "Blommor Fredag"}, {"Column54", "Blommor Lördag"}, {"Column55", "Blommor Söndag"}, 
+				     {"Column58", "Utlastning Måndag"}, {"Column59","Utlastning Tisdag"}, {"Column60","Utlastning Onsdag"}, {"Column61","Utlastning Torsdag"}, {"Column62","Utlastning Fredag"}, {"Column63","Utlastning Lördag"}, {"Column64", "Utlastning Söndag"}}),
+				
+				    Unpivoted = Table.UnpivotOtherColumns(rename, {"Vecka"}, "Attribute", "Sjukfrånvaro"),
+				
+				    SplitAttr = Table.SplitColumn(
+				        Unpivoted,
+				        "Attribute",
+				        Splitter.SplitTextByEachDelimiter({" "}, QuoteStyle.Csv, true),
+				        {"Avdelning", "Veckodag"}
+				    ),
+				
+				    Trimmed = Table.TransformColumns(
+				        SplitAttr,
+				        {{"Avdelning", Text.Trim, type text}, {"Veckodag", Text.Trim, type text}}
+				    ),
+				
+				    Typed = Table.TransformColumnTypes(
+				        Trimmed,
+				        {{"Vecka", Int64.Type}, {"Sjukfrånvaro", Int64.Type}, {"Avdelning", type text}, {"Veckodag", type text}}
+				    ),
+				
+				    lägg_till_år = Table.AddColumn(Typed, "År", each 2026),
+				
+				    vd_nummer =
+				        Table.AddColumn(
+				            lägg_till_år,
+				            "Veckodagsnummer",
+				            each
+				                if [Veckodag] = "Måndag" then 0
+				                else if [Veckodag] = "Tisdag" then 1
+				                else if [Veckodag] = "Onsdag" then 2
+				                else if [Veckodag] = "Torsdag" then 3
+				                else if [Veckodag] = "Fredag" then 4
+				                else if [Veckodag] = "Lördag" then 5
+				                else if [Veckodag] = "Söndag" then 6
+				                else null,
+				            Int64.Type
+				        ),
+				
+				    add_avd_sim =
+				        Table.TransformColumns(
+				            vd_nummer,
+				        {
+				            {"Avdelning", each if _ = "Blommor" then "LBB" else _, type text}
+				        }
+				
+				
+				        ),
+				
+				
+				    lägg_till_datum = Table.AddColumn(
+				        add_avd_sim,
+				        "Datum",
+				        each Date.AddDays(
+				            Date.StartOfWeek(Date.FromText(Text.From([År]) & "-01-04"), Day.Monday),
+				            ([Vecka] - 1) * 7 + [Veckodagsnummer]
+				        )
+				    )
+				
+				,   CurrentWeekStart = Date.StartOfWeek(
+				    Date.From(DateTime.FixedLocalNow()),Day.Monday
+				    )
+				
+				,   LastWeekStart = Date.AddDays(CurrentWeekStart, -7)
+				
+				,   FilterEndExclusive = Date.AddWeeks(CurrentWeekStart, 4)
+				
+				
+				    // chose week filter here
+				    // current plus 3 weeks    
+				//,   Filter_Weeks = Table.SelectRows(lägg_till_datum, each [Datum] <> null and [Datum] >= CurrentWeekStart and [Datum] < FilterEndExclusive)
+				    // last plus 4 weeks
+				,   Filter_Weeks = Table.SelectRows(lägg_till_datum, each [Datum] <> null and [Datum] >= LastWeekStart and [Datum] < FilterEndExclusive) 
+				
+				,    clean_up = Table.RemoveColumns(Filter_Weeks, {"Vecka", "Veckodagsnummer", "År"})
+				
+				,    Add_Fil_o_Datum = Table.AddColumn(clean_up, "Fil Frånvaro", each Text.From(file[Date modified]) & " --- " & file[Name])
+				
+				,    #"Omdöpta kolumner" = Table.RenameColumns(Add_Fil_o_Datum,{{"Fil Frånvaro", "Fil Frånvaroprognos"},{"Avdelning", "Avdelning_Sim"} })
+				
+				in
+				    #"Omdöpta kolumner"
+				```
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Table
+

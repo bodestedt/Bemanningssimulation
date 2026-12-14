@@ -1,0 +1,40 @@
+table Veckoplanering_Source
+	isHidden
+	lineageTag: 00c67ab9-9742-4c8d-8c9a-f59873177273
+
+	column Name
+		dataType: string
+		isHidden
+		lineageTag: 1b775218-b135-43d0-92e5-cd98efc8e3ff
+		summarizeBy: none
+		sourceColumn: Name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value
+		dataType: string
+		isHidden
+		lineageTag: 1ffad0af-811b-484b-9ef1-00c51fcbc535
+		summarizeBy: none
+		sourceColumn: Value
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Veckoplanering_Source = m
+		mode: import
+		source =
+				let
+				    Source = fnGetBufferedWorkbook(Folder_Veckoplanering, Filnamn_Veckoplanering)
+				in
+				    Source
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Record
+

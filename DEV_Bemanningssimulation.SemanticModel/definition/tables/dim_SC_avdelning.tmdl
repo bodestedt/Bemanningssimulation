@@ -1,0 +1,62 @@
+table dim_SC_avdelning
+	lineageTag: 2dfdee29-8b24-4169-bc9e-3e9afb2d4f06
+
+	column Avdelning_SC
+		dataType: string
+		lineageTag: d7720618-0c40-48ca-902c-169968fc8851
+		summarizeBy: none
+		sourceColumn: Avdelning_SC
+
+		annotation SummarizationSetBy = Automatic
+
+	column Faktor_Avdelning_Simulation
+		dataType: double
+		lineageTag: 49e1b5e9-c11e-4fe0-9441-8a75783a6f21
+		summarizeBy: sum
+		sourceColumn: Faktor_Avdelning_Simulation
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TK-Aktivitet
+		dataType: string
+		lineageTag: ef529534-33e9-49a3-8381-630e5d433cae
+		summarizeBy: none
+		sourceColumn: TK-Aktivitet
+
+		annotation SummarizationSetBy = Automatic
+
+	column Info
+		dataType: string
+		lineageTag: 8620963d-5923-4fef-b697-2267f29fe6e8
+		summarizeBy: none
+		sourceColumn: Info
+
+		annotation SummarizationSetBy = Automatic
+
+	column Avdelning_Sim
+		dataType: string
+		lineageTag: 38c0ae1c-a181-488d-988d-994ac423f236
+		summarizeBy: none
+		sourceColumn: Avdelning_Sim
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_SC_avdelning = m
+		mode: import
+		source =
+				let
+				    Källa = Excel.Workbook(File.Contents("C:\Users\txo283\OneDrive - ICA\Flödesoptimering Helsingborg - Documents\TFO\Verktyg\Bemaningssimulation\Aktivitetsmapping_PS.xlsx"), null, true),
+				    avdelning_Sheet = Källa{[Item="Student",Kind="Sheet"]}[Data],
+				    Ändrad_typ = Table.TransformColumnTypes(avdelning_Sheet,{{"Column1", type text}, {"Column2", type text}}),
+				    Upphöjda_rubriker = Table.PromoteHeaders(Ändrad_typ, [PromoteAllScalars=true]),
+				    Ändrad_typ2 = Table.TransformColumnTypes(Upphöjda_rubriker,{{"Avdelning_SC", type text}, {"Info", type text}, {"Faktor_Avdelning_Simulation", type number}}),
+				    ta_bort_minus = Table.TransformColumns(Ändrad_typ2, {{"TK-Aktivitet", each fnRemoveLeadingMinus(_), type text}})
+				in
+				    ta_bort_minus
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Table
+

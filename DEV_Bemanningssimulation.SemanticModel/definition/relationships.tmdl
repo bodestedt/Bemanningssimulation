@@ -1,0 +1,77 @@
+relationship AutoDetected_4852d6ab-b271-4f52-b73c-89fc032b4feb
+	fromColumn: TK_Aktivitetstilldelning.Activity_Clean
+	toColumn: dim_activity.Activity_Clean
+
+relationship AutoDetected_69d4cb2b-11e9-43e1-9487-e6acdf58f66c
+	fromColumn: TK_Ref_Aktivitetstilldelning.Activity_Clean
+	toColumn: dim_activity.Activity_Clean
+
+relationship 6a50fa24-0136-9f9a-c2c1-4afaee3537e1
+	fromColumn: behovsmallar.Aktivitet
+	toColumn: dim_activity.Activity_Clean
+
+relationship 2cbdb3aa-ac6c-90fd-a609-034e2485c561
+	fromColumn: Itopp_Alla_Arbetsmoment.TK-Aktivitet
+	toColumn: dim_activity.Activity_Clean
+
+relationship 8710c3af-514a-930c-b26c-c24fba9da4d8
+	fromColumn: Itopp_Historie.activity_clean
+	toColumn: dim_activity.Activity_Clean
+
+relationship 5708fccb-b604-85f6-27da-7d53e874540e
+	fromColumn: VP_Frånvaroprognos.Avdelning_Sim
+	toColumn: dim_Avdelning_Simulation.Avdelning
+
+relationship 16f1b06a-afe1-8535-ca44-c4b024564efe
+	fromColumn: dim_activity.Aktivitet_Sim
+	toColumn: dim_Avdelning_Simulation.Avdelning
+
+relationship 6325c9fc-1fe2-ce6e-e03a-e72ddb40f3a5
+	fromColumn: dim_SC_avdelning.Avdelning_Sim
+	toColumn: dim_Avdelning_Simulation.Avdelning
+
+relationship 5b49e2b8-a3a4-3ed8-a068-766c296890c7
+	fromColumn: TK_Aktuell_Frånvaro.Avdelning_Sim
+	toColumn: dim_Avdelning_Simulation.Avdelning
+
+relationship ae13239b-b82f-4330-b565-c5cdc99f8ae6
+	joinOnDateBehavior: datePartOnly
+	fromColumn: TK_Frånvaro_Import.Datum
+	toColumn: LocalDateTable_24295acb-962d-4593-aead-e2e0a0f7fa22.Date
+
+relationship 9494bb3f-f8d3-d9e2-c4e3-7ae23339d57e
+	fromColumn: behovsmallar.Date
+	toColumn: fxt_Calendar.Date
+
+relationship 462f32a9-c271-c1e1-db42-4d8285949fc4
+	fromColumn: TK_Aktivitetstilldelning.Datum
+	toColumn: fxt_Calendar.Date
+
+relationship b78df0a6-267c-f9f3-cc56-d2d43d0edb35
+	fromColumn: VP_Frånvaroprognos.Datum
+	toColumn: fxt_Calendar.Date
+
+relationship c965f977-d382-850e-7905-e677bf502d13
+	fromColumn: Itopp_Alla_Arbetsmoment.Datum
+	toColumn: fxt_Calendar.Date
+
+relationship ed427403-f0b3-5cd9-8e35-b93276f3d2d4
+	fromColumn: TK_Aktuell_Frånvaro.Datum
+	toColumn: fxt_Calendar.Date
+
+relationship 507aaea1-8200-5798-2d4a-b37f96cade73
+	fromColumn: Itopp_Historie.Datum
+	toColumn: fxt_Calendar.Date
+
+relationship 1c2110ad-e6a8-bad3-a70f-a0b6db11e839
+	fromColumn: TK_Ref_Aktivitetstilldelning.Date
+	toColumn: fxt_Calendar.Date
+
+relationship d7c95b82-0ef8-fbcd-68a2-897840eb1b80
+	fromColumn: SC_bokning.Uppdrag
+	toColumn: dim_SC_avdelning.Avdelning_SC
+
+relationship a85447f3-8352-e0dc-20f5-c70fa8e425a1
+	fromColumn: SC_bokning.Datum
+	toColumn: fxt_Calendar.Date
+

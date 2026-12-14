@@ -1,0 +1,84 @@
+createOrReplace
+
+	table fx_Measures
+		lineageTag: 1be94674-cfd1-46f6-834c-0d31ad8afb2f
+
+		measure behovTimmar = ```
+				
+				SUM ( behovsmallar[Timmar] )
+				
+				```
+			lineageTag: e523a48c-b14f-42a1-8ee9-cb9fc2e25a83
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure planeradeTimmar = SUM(TK_Aktivitetstilldelning[nettolängd])
+			lineageTag: 66cb3916-010e-4955-8aad-e925c64fd387
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure plan_minus_behov = [planeradeTimmar]-[behovTimmar]
+			lineageTag: 39159688-b1de-4595-ba7d-5aec5d445198
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure frånvaro_prognos = sum('VP_Frånvaroprognos'[Sjukfrånvaro])
+			formatString: 0
+			lineageTag: 110a8206-6442-4924-a47e-e258d9c92350
+
+		measure frånvaro_aktuell = sum('TK_Aktuell_Frånvaro'[Frånvaro: längd])
+			lineageTag: c9819794-1b0c-4a38-b43f-d082ca5b6055
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure frånvaro_aktuell_vs_prognos = [frånvaro_aktuell]-[frånvaro_prognos]
+			lineageTag: 8c82a20d-f8c2-46dd-ab25-2cb1cddba814
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure timmar_SC = sum(SC_bokning[Passlängd (tim)])
+			lineageTag: d72bc6aa-7945-46e8-8fb7-b9a3aae59009
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure efficency_SC = ```
+				AVERAGE(dim_sim_avdelning[Faktor_Avdelning_Simulation]) 
+				```
+			lineageTag: 2dc6d3b7-babd-41c6-b4f9-12dd3c6eb25e
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure efficient_SC_hrs = [efficency_SC]*[timmar_SC]
+			lineageTag: 8108febf-f448-47b4-950b-93ae0a51d1c2
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure Utl_Ref_timmar = sum('TK_Utlastning_FörraVeckan'[Aktivitetstilldelning: nettolängd])
+			lineageTag: a3f8febe-8ef3-4200-b22e-1a4cfc5a62fe
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure Oplanerat_UTL = [planeradeTimmar]-[Utl_Ref_timmar]
+			lineageTag: 933c0748-3e3f-47e8-86d9-29cce8cbad4e
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure simulering = [frånvaro_aktuell_vs_prognos]-[plan_minus_behov]-[efficient_SC_hrs]
+			formatString: 0
+			lineageTag: d93dc597-f5a6-4dd8-830f-78d101a69964
+
+		measure SC_bokade_timmar = sum([efficient_SC_hrs])
+			lineageTag: 9215c7ec-fe6d-4744-942c-dfce68be9b66
+
+		partition fx_Measures = m
+			mode: import
+			source =
+					let
+					    Källa = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WMlSKjQUA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Kolumn 1" = _t]),
+					    #"Ändrad typ" = Table.TransformColumnTypes(Källa,{{"Kolumn 1", Int64.Type}}),
+					    #"Borttagna kolumner" = Table.RemoveColumns(#"Ändrad typ",{"Kolumn 1"})
+					in
+					    #"Borttagna kolumner"
+
+		annotation PBI_ResultType = Table
+

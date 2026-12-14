@@ -1,0 +1,167 @@
+table TK_Frånvaro_Import
+	lineageTag: 23df52a4-204f-4dd9-94fd-3d853d12afd0
+
+	column Datum
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: fb53ae8e-5a1f-4147-8041-e563108a522f
+		summarizeBy: none
+		sourceColumn: Datum
+
+		variation Variation
+			isDefault
+			relationship: ae13239b-b82f-4330-b565-c5cdc99f8ae6
+			defaultHierarchy: LocalDateTable_24295acb-962d-4593-aead-e2e0a0f7fa22.Datumhierarki
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Avdelning
+		dataType: string
+		lineageTag: b7d36dcc-43d5-4970-a12c-d8b0306d19b5
+		summarizeBy: none
+		sourceColumn: Avdelning
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Frånvaro: tidkod'
+		dataType: string
+		lineageTag: f0656b42-dfdd-40cc-9b72-ccb93f060b04
+		summarizeBy: none
+		sourceColumn: Frånvaro: tidkod
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Frånvaro: tidkodnamn'
+		dataType: string
+		lineageTag: 27b639c0-189f-46e2-a1de-28ed04eefd5b
+		summarizeBy: none
+		sourceColumn: Frånvaro: tidkodnamn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Frånvaro: längd'
+		dataType: double
+		lineageTag: 10905690-2596-4d78-8460-fcac55232968
+		summarizeBy: sum
+		sourceColumn: Frånvaro: längd
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column FileInfo
+		dataType: string
+		lineageTag: 1ca1423e-e64e-4dbf-9556-f431e24f2ce7
+		summarizeBy: none
+		sourceColumn: FileInfo
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Schema: startklockslag'
+		dataType: string
+		lineageTag: 4a636cec-ffce-4b76-9d45-b89a9eaf6569
+		summarizeBy: none
+		sourceColumn: Schema: startklockslag
+
+		annotation SummarizationSetBy = Automatic
+
+	column Anställningsnummer
+		dataType: string
+		lineageTag: 36bf1e92-e0a5-48cc-9d95-ee8fad804cca
+		summarizeBy: none
+		sourceColumn: Anställningsnummer
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Veckoschema: namn'
+		dataType: string
+		lineageTag: 2ad5a475-8979-49b5-bb40-fbf475354b02
+		summarizeBy: none
+		sourceColumn: Veckoschema: namn
+
+		annotation SummarizationSetBy = Automatic
+
+	partition TK_Frånvaro_Import = m
+		mode: import
+		source = ```
+				let
+				    // väljer nyast fil av GBA 1 och egen Frånvaro-Fil (Styrs av parameter <<Aktuell_frånvaro_börjar_med>>)
+				    // Manuell TK Export
+				    Källa_man = SharePoint.Files("https://icacorp.sharepoint.com/sites/GRP-FlodesoptimeringHelsingborg/",[ApiVersion = 15])
+				    , FilterFolder_man = Table.SelectRows(Källa_man,each Text.Contains([Folder Path], "/Shared Documents/TFO/Verktyg/Bemaningssimulation/ImportPS/"))
+				    , FilterName_man = Table.SelectRows(FilterFolder_man, each Text.StartsWith([Name], Aktuell_Frånvaro_börjar_med))
+				    , SortedFiles_man =  Table.Sort(FilterName_man, {{"Date modified", Order.Descending}})
+				    , NewestOnly_man = Table.FirstN(SortedFiles_man, 1)
+				
+				
+				
+				//    , FileModifiedDate_man = NewestOnly_man{0}[Date modified]
+				
+				    , FileModifiedDate_man = if Table.IsEmpty(NewestOnly_man) then #datetime(2010, 10, 12, 0, 0, 0) else NewestOnly_man{0}[Date modified]
+				    , FileName_man = NewestOnly_man{0}[Name]
+				
+				
+				    // Robot TK Export
+				    , Källa_robot = SharePoint.Files("https://icacorp.sharepoint.com/sites/GRP-FlodesoptimeringHelsingborg/", [ApiVersion = 15]),
+				
+				    FilterFolder_robot = Table.SelectRows(Källa_robot, each Text.Contains([Folder Path], "/Shared Documents/Robotkonto/TK/DE Helsingborg/TK_schemadata/")),
+				    FilterName_robot = Table.SelectRows(FilterFolder_robot, each Text.Contains([Name], "GBA-data 1 (TK)")),
+				    FilterType_robot   = Table.SelectRows(FilterName_robot, each [Extension] = ".xlsx"),
+				    SortNewest_robot = Table.Sort(FilterType_robot, {{"Date modified", Order.Descending}}),
+				    Newest_robot = SortNewest_robot{0},
+				    FileCreatedDate_robot = Newest_robot[Date created],
+				    FileModifiedDate_robot = Newest_robot[Date modified],
+				    FileName_robot = Newest_robot[Name],
+				
+				
+				
+				
+				    Result = if (FileModifiedDate_man > FileModifiedDate_robot) 
+				
+				
+				    then 
+				    // Man
+				    let
+				        FileContent = NewestOnly_man{0}[Content]
+				        , #"Importerad Excel-arbetsbok" = Excel.Workbook(FileContent)
+				        , Data_Sheet = #"Importerad Excel-arbetsbok"{[Item="Data", Kind="Sheet"]}[Data]
+				        , Borttagna_topprader = Table.Skip(Data_Sheet, 2)
+				        , Upphöjda_rubriker = Table.PromoteHeaders(Borttagna_topprader, [PromoteAllScalars = true])
+				        , add_file_info = Table.AddColumn(Upphöjda_rubriker, "FileInfo", each DateTime.ToText(FileModifiedDate_man, "yyyy-MM-dd -- HH:mm") & " --- " & FileName_man, type text)
+				     in 
+				        add_file_info
+				    else
+				
+				    let
+				        FileBinary = Newest_robot[Content]
+				        ,  ExcelData = Excel.Workbook(FileBinary, null, true),
+				        ReportData_Table = ExcelData{[Item="ReportData",Kind="Table"]}[Data],
+				        Ändrad_typ = Table.TransformColumnTypes(ReportData_Table,{{"Datum", type date}})
+				
+				
+				        // --- NEW FILTER LOGIC ---
+				        , Today = Date.From(DateTime.LocalNow())
+				        , weekAgo = Date.AddDays(Today, -7)
+				        , StartOfWeek = Date.StartOfWeek(weekAgo, Day.Monday)
+				        , EndOfPeriod = Date.AddDays(StartOfWeek, 27+7)   // current week + next 3 weeks (4 weeks total)
+				
+				        , FiveWeeks = Table.SelectRows(Ändrad_typ,each [Datum] >= StartOfWeek and [Datum] <= EndOfPeriod)
+				        , weeksFiltered = Table.SelectRows(FiveWeeks, each true)
+				        , #"Borttagna kolumner" = Table.RemoveColumns(weeksFiltered,{"Veckoschema: nummer", "Sysselsättningsgrad: FTE", "Full veckoarbetstid", "Veckoarbetstid", "Kostnadställe (hist): nummer", "Grundschema:  beräkningsdag", "Grundschema: längd", "Grundschema: nummer", "Grundschema: namn", "Grundschema: startklockslag", "Grundschema: slutklockslag", "Schema: beräkningsdag", "Schema: längd", "Schema: nummer", "Schema: namn", "Schema: slutklockslag", "Reduktion: typ", "Reduktion: längd", "Reduktion: före", "Reduktion: efter", "Närvaroprofil: nummer", "Anställningsstart", "Anställningsslut", "Attestgruppsnamn", "Övertid: längd", "Övertid: inkl. schematid startklockslag", "Övertid: inkl. schematid slutklockslag", "Schemajustering: längd", "Schemajustering: startklockslag", "Schemajustering: slutklockslag", "Frånvaro: typ", "Frånvaro: startklockslag", "Frånvaro: slutklockslag"})
+				
+				        , add_file_info = Table.AddColumn(#"Borttagna kolumner", "FileInfo", each DateTime.ToText(FileModifiedDate_robot, "yyyy-MM-dd -- HH:mm") & " --- " & FileName_robot, type text)
+				    in
+				        add_file_info,
+				    #"Ändrad typ" = Table.TransformColumnTypes(Result,{{"Datum", type date}})
+				in 
+				    #"Ändrad typ"
+				```
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Table
+
