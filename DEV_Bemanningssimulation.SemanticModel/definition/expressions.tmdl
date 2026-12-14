@@ -317,9 +317,8 @@ expression TK_Schemadata =
 		        add_file_info,
 		        each [Datum] >= StartOfWeek and [Datum] <= EndOfPeriod
 		    )
-		    , weeksFiltered = Table.SelectRows(FiveWeeks, each true)
 		in
-		    weeksFiltered
+		    FiveWeeks
 	lineageTag: 5ad221d1-5181-4d9f-aa9d-1acd16c5fe94
 
 	annotation PBI_NavigationStepName = Navigering

@@ -760,10 +760,9 @@ table Itopp_Historie
 				    , Omdöpta_kolumner = Table.RenameColumns(Ändrad_typ1,{{"Tid.1", "Timme"}, {"Tid.2", "Minut"}})
 				
 				    , clean_activity = Table.AddColumn (Omdöpta_kolumner,"activity_clean", each fnRemoveLeadingMinus([Namn]), type text)
-				    , rename_itopp_activity = Table.RenameColumns(clean_activity, {{"Namn", "Itopp_Activity"}}),
-				    #"Filtrerade rader1" = Table.SelectRows(rename_itopp_activity, each true)
+				    , rename_itopp_activity = Table.RenameColumns(clean_activity, {{"Namn", "Itopp_Activity"}})
 				in
-				    #"Filtrerade rader1"
+				    rename_itopp_activity
 				//    Omdöpta_kolumner
 				
 				*/

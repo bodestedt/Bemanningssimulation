@@ -149,8 +149,7 @@ table TK_Frånvaro_Import
 				        , StartOfWeek = Date.StartOfWeek(weekAgo, Day.Monday)
 				        , EndOfPeriod = Date.AddDays(StartOfWeek, 27+7)   // current week + next 3 weeks (4 weeks total)
 				
-				        , FiveWeeks = Table.SelectRows(Ändrad_typ,each [Datum] >= StartOfWeek and [Datum] <= EndOfPeriod)
-				        , weeksFiltered = Table.SelectRows(FiveWeeks, each true)
+				        , weeksFiltered = Table.SelectRows(Ändrad_typ,each [Datum] >= StartOfWeek and [Datum] <= EndOfPeriod)
 				        , #"Borttagna kolumner" = Table.RemoveColumns(weeksFiltered,{"Veckoschema: nummer", "Sysselsättningsgrad: FTE", "Full veckoarbetstid", "Veckoarbetstid", "Kostnadställe (hist): nummer", "Grundschema:  beräkningsdag", "Grundschema: längd", "Grundschema: nummer", "Grundschema: namn", "Grundschema: startklockslag", "Grundschema: slutklockslag", "Schema: beräkningsdag", "Schema: längd", "Schema: nummer", "Schema: namn", "Schema: slutklockslag", "Reduktion: typ", "Reduktion: längd", "Reduktion: före", "Reduktion: efter", "Närvaroprofil: nummer", "Anställningsstart", "Anställningsslut", "Attestgruppsnamn", "Övertid: längd", "Övertid: inkl. schematid startklockslag", "Övertid: inkl. schematid slutklockslag", "Schemajustering: längd", "Schemajustering: startklockslag", "Schemajustering: slutklockslag", "Frånvaro: typ", "Frånvaro: startklockslag", "Frånvaro: slutklockslag"})
 				
 				        , add_file_info = Table.AddColumn(#"Borttagna kolumner", "FileInfo", each DateTime.ToText(FileModifiedDate_robot, "yyyy-MM-dd -- HH:mm") & " --- " & FileName_robot, type text)
