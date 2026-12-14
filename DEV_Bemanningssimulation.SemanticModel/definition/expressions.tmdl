@@ -118,10 +118,9 @@ expression fnGetBufferredSharepoint_WB =
 	annotation PBI_ResultType = Function
 
 expression fn_mallar = ```
-		(Weekday as text,  Veckodag as text, wdnr) as table =>
+		(Weekday as text,  Veckodag as text, wdnr, SharedSource as record) as table =>
 		let
 		
-		    SharedSource = Source_MallvsVerklig,
 		    file = SharedSource[File],
 		    Flikar = SharedSource[Workbook],
 		    filespec = SharedSource[FileSpec],
@@ -324,4 +323,12 @@ expression TK_Schemadata =
 	annotation PBI_NavigationStepName = Navigering
 
 	annotation PBI_ResultType = Table
+
+/// Filnamn för Mall vs. Verklig för CL Helsingborg (LE 92)
+expression Filnamn_Mall_vs_Verklig_CL = "Mall vs. Verklig 1.5 Hus A.xlsm" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 36443ce1-d4e4-4b7d-b513-9d384e6abd6e
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Text
 

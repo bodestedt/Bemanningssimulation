@@ -177,18 +177,34 @@ table behovsmallar
 
 		annotation SummarizationSetBy = Automatic
 
+	column LE
+		dataType: int64
+		formatString: 0
+		lineageTag: c81e3aad-54e2-4c94-bab5-839ab694cf22
+		summarizeBy: none
+		sourceColumn: LE
+
+		annotation SummarizationSetBy = Automatic
+
 	partition behovsmallar = m
 		mode: import
 		source = ```
 				let
+				    mallar_fil = (källa as record, le as number) as table =>
+				        Table.AddColumn(
+				            Table.Combine({
+				                fn_mallar("Monday", "Måndag", 1, källa)
+				                , fn_mallar("Tuesday", "Tisdag", 2, källa)
+				                , fn_mallar("Wednesday", "Onsdag", 3, källa)
+				                , fn_mallar("Thursday", "Torsdag", 4, källa)
+				                , fn_mallar("Friday", "Fredag", 5, källa)
+				                , fn_mallar("Saturday", "Lördag", 6, källa)
+				                , fn_mallar("Sunday", "Söndag", 7, källa)
+				            }),
+				            "LE", each le, Int64.Type),
 				    mallar = Table.Combine({
-				        fn_mallar("Monday", "Måndag", 1) 
-				        , fn_mallar("Tuesday", "Tisdag", 2) 
-				        , fn_mallar("Wednesday", "Onsdag", 3) 
-				        , fn_mallar("Thursday", "Torsdag", 4) 
-				        , fn_mallar("Friday", "Fredag", 5)
-				        , fn_mallar("Saturday", "Lördag", 6) 
-				        , fn_mallar("Sunday", "Söndag", 7) 
+				        mallar_fil(Source_MallvsVerklig, 11)
+				        , mallar_fil(Source_MallvsVerklig_CL, 92)
 				    }),
 				
 				

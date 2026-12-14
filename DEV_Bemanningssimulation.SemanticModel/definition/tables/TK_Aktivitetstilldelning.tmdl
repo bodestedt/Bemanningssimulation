@@ -160,7 +160,7 @@ table TK_Aktivitetstilldelning
 				    FilterCL = Table.SelectRows(Källa, each Text.Contains([Folder Path], "/Shared Documents/Robotkonto/TK/CL Helsingborg/TK_aktivitetsrapport_CL/") and Text.StartsWith([Name], "CL_") and [Extension] = ".xlsx"),
 				    LatestDE = Table.FirstN(Table.Sort(FilterDE, {{"Date modified", Order.Descending}}), 1),
 				    LatestCL = Table.FirstN(Table.Sort(FilterCL, {{"Date modified", Order.Descending}}), 1),
-				    FileDE = if Table.IsEmpty(LatestDE) then error "No LE 16 TimeKey activity export found." else LatestDE{0},
+				    FileDE = if Table.IsEmpty(LatestDE) then error "No LE 11 TimeKey activity export found." else LatestDE{0},
 				    FileCL = if Table.IsEmpty(LatestCL) then error "No LE 92 TimeKey activity export found." else LatestCL{0},
 				    ImportFile = (file as record, le as number) as table =>
 				    let
@@ -182,7 +182,7 @@ table TK_Aktivitetstilldelning
 				    AddLE = Table.AddColumn(#"Omdöpta kolumner", "LE", each le, Int64.Type)
 				    in
 				    AddLE,
-				    Combined = Table.Combine({ImportFile(FileDE, 16), ImportFile(FileCL, 92)})
+				    Combined = Table.Combine({ImportFile(FileDE, 11), ImportFile(FileCL, 92)})
 				in
 				    Combined
 

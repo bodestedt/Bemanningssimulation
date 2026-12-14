@@ -12,7 +12,7 @@ queryGroup Import_mallar
 
 annotation __PBI_TimeIntelligenceEnabled = 1
 
-annotation PBI_QueryOrder = ["fxt_Measures","VP_Frånvaroprognos","TK_Aktivitetstilldelning","TK_Ref_Aktivitetstilldelning","TK_Aktuell_Frånvaro","TK_Frånvaro_Import","behovsmallar","M_Calendar","Itopp_Alla_Arbetsmoment","Itopp_Historie","SC_bokning","dim_activity","dim_SC_avdelning","Använd_Separat_Studentfil","TimeKey_Historisk_Aktiovitetstilldelning","Filnamn_Veckoplanering","Folder_Veckoplanering","Filnamn_Mall_vs_Verklig","Folder_Mall","Aktuell_Frånvaro_börjar_med","KalenderStart","KalenderSlut","SharepointSite","Sökväg_Itopp_SP_ArbMom","Antal_Veckor_Tillbakablick_Behov","TK_Schemadata","fnGetBufferedWorkbook","fnGetBufferredSharepoint_WB","fnRemoveLeadingMinus","fn_mallar","Veckoplanering_Source","Source_MallvsVerklig","x_VP_Dagsvolymer","qry_studentfil"]
+annotation PBI_QueryOrder = ["fxt_Measures","VP_Frånvaroprognos","TK_Aktivitetstilldelning","TK_Ref_Aktivitetstilldelning","TK_Aktuell_Frånvaro","TK_Frånvaro_Import","behovsmallar","M_Calendar","Itopp_Alla_Arbetsmoment","Itopp_Historie","SC_bokning","dim_activity","dim_SC_avdelning","Använd_Separat_Studentfil","TimeKey_Historisk_Aktiovitetstilldelning","Filnamn_Veckoplanering","Folder_Veckoplanering","Filnamn_Mall_vs_Verklig","Filnamn_Mall_vs_Verklig_CL","Folder_Mall","Aktuell_Frånvaro_börjar_med","KalenderStart","KalenderSlut","SharepointSite","Sökväg_Itopp_SP_ArbMom","Antal_Veckor_Tillbakablick_Behov","TK_Schemadata","fnGetBufferedWorkbook","fnGetBufferredSharepoint_WB","fnRemoveLeadingMinus","fn_mallar","Veckoplanering_Source","Source_MallvsVerklig","Source_MallvsVerklig_CL","x_VP_Dagsvolymer","qry_studentfil","dim_Enhet"]
 
 annotation PBI_ProTooling = ["DaxQueryView_Desktop","TMDLView_Desktop","DevMode"]
 
@@ -36,6 +36,8 @@ ref table qry_studentfil
 ref table Itopp_Historie
 ref table TK_Frånvaro_Import
 ref table LocalDateTable_24295acb-962d-4593-aead-e2e0a0f7fa22
+ref table dim_Enhet
+ref table Source_MallvsVerklig_CL
 
 ref cultureInfo sv-SE
 

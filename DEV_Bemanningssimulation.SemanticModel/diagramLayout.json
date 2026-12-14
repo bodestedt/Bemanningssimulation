@@ -4,14 +4,14 @@
     {
       "ordinal": 0,
       "scrollPosition": {
-        "x": 292.3368462854686,
-        "y": 470.19876284665042
+        "x": 0,
+        "y": 415.79947643271868
       },
       "nodes": [
         {
           "location": {
             "x": 272.85141430065011,
-            "y": 728.480793474373
+            "y": 856.73926900892059
           },
           "nodeIndex": "fxt_Calendar",
           "nodeLineageTag": "3bc768c8-cb7f-4c36-afdb-9f9074ec6cb2",
@@ -24,7 +24,7 @@
         {
           "location": {
             "x": 566.86946784417785,
-            "y": 333.63690117291173
+            "y": 461.89537670745938
           },
           "nodeIndex": "TK_Aktivitetstilldelning",
           "nodeLineageTag": "8c27028e-a8e3-46eb-811c-a78b9b851b1a",
@@ -32,13 +32,13 @@
             "height": 128,
             "width": 240
           },
-          "zIndex": 7,
+          "zIndex": 6,
           "expandedHeight": 272
         },
         {
           "location": {
             "x": 906.705731791533,
-            "y": 689.76953593831126
+            "y": 818.02801147285891
           },
           "nodeIndex": "dim_activity",
           "nodeLineageTag": "740807bb-5a46-440a-bb04-94e2272f39ef",
@@ -46,12 +46,12 @@
             "height": 196.95019352429767,
             "width": 204.97175798184253
           },
-          "zIndex": 8
+          "zIndex": 7
         },
         {
           "location": {
             "x": 573.79384882285979,
-            "y": 875.34949646830273
+            "y": 1003.6079720028504
           },
           "nodeIndex": "behovsmallar",
           "nodeLineageTag": "1064c362-33b6-4f06-b18b-8d0a33aeb191",
@@ -59,13 +59,13 @@
             "height": 128,
             "width": 234
           },
-          "zIndex": 9,
+          "zIndex": 8,
           "expandedHeight": 243.72753947762328
         },
         {
           "location": {
-            "x": 1994.9753766915669,
-            "y": 569.15386612680982
+            "x": 1963.0453819361314,
+            "y": 642.42179513810675
           },
           "nodeIndex": "M_Calendar",
           "nodeLineageTag": "a41793c6-0caf-4968-9753-f6bcec07d099",
@@ -73,13 +73,13 @@
             "height": 104,
             "width": 234
           },
-          "zIndex": 2,
+          "zIndex": 18,
           "expandedHeight": 128
         },
         {
           "location": {
             "x": 1561.1545857123162,
-            "y": 999.9491966886842
+            "y": 1128.2076722232318
           },
           "nodeIndex": "SC_bokning",
           "nodeLineageTag": "33db1fe0-0452-427b-922f-66b19760a87a",
@@ -87,12 +87,12 @@
             "height": 193,
             "width": 234
           },
-          "zIndex": 10
+          "zIndex": 9
         },
         {
           "location": {
             "x": 1989.4734268037778,
-            "y": 102.60678042763801
+            "y": 230.86525596218564
           },
           "nodeIndex": "Veckoplanering_Source",
           "nodeLineageTag": "00c67ab9-9742-4c8d-8c9a-f59873177273",
@@ -100,12 +100,12 @@
             "height": 145,
             "width": 234
           },
-          "zIndex": 14
+          "zIndex": 13
         },
         {
           "location": {
             "x": 1991.4251397974281,
-            "y": 253.03253214432146
+            "y": 381.29100767886911
           },
           "nodeIndex": "Source_MallvsVerklig",
           "nodeLineageTag": "26671a03-5258-4bbc-afd3-d5a9f20b1e2d",
@@ -113,12 +113,12 @@
             "height": 145,
             "width": 234.00000000000045
           },
-          "zIndex": 15
+          "zIndex": 14
         },
         {
           "location": {
             "x": 1553.9153122246357,
-            "y": 829.93159942376371
+            "y": 958.19007495831136
           },
           "nodeIndex": "Itopp_Alla_Arbetsmoment",
           "nodeLineageTag": "c3595b4f-668e-4504-9ef4-9caf94304bfa",
@@ -132,7 +132,7 @@
         {
           "location": {
             "x": 1996.5689347993762,
-            "y": 729.93188686695
+            "y": 858.19036240149762
           },
           "nodeIndex": "fxt_Measures",
           "nodeLineageTag": "1be94674-cfd1-46f6-834c-0d31ad8afb2f",
@@ -140,13 +140,13 @@
             "height": 72,
             "width": 234
           },
-          "zIndex": 1,
+          "zIndex": 2,
           "expandedHeight": 145
         },
         {
           "location": {
             "x": 1560.7909513024638,
-            "y": 626.57135114105267
+            "y": 754.82982667560032
           },
           "nodeIndex": "VP_Frånvaroprognos",
           "nodeLineageTag": "bce3d492-3598-4875-910a-5f142cff70ca",
@@ -159,7 +159,7 @@
         {
           "location": {
             "x": 1249.5909116199412,
-            "y": 1003.0506174243344
+            "y": 1131.309092958882
           },
           "nodeIndex": "dim_SC_avdelning",
           "nodeLineageTag": "2dfdee29-8b24-4169-bc9e-3e9afb2d4f06",
@@ -167,24 +167,24 @@
             "height": 374.69820684832223,
             "width": 234
           },
-          "zIndex": 18
+          "zIndex": 17
         },
         {
           "location": {
             "x": 1162.299064993304,
-            "y": 689.53902302719644
+            "y": 817.79749856174408
           },
           "nodeIndex": "dim_Avdelning_Simulation",
           "size": {
             "height": 155.01583733830967,
             "width": 234
           },
-          "zIndex": 13
+          "zIndex": 12
         },
         {
           "location": {
             "x": 1563.9637488894364,
-            "y": 463.43520684458412
+            "y": 591.69368237913181
           },
           "nodeIndex": "TK_Aktuell_Frånvaro",
           "nodeLineageTag": "5fa256b3-5710-4ac0-9156-928fb6ecb704",
@@ -192,13 +192,13 @@
             "height": 128,
             "width": 234
           },
-          "zIndex": 11,
+          "zIndex": 10,
           "expandedHeight": 272
         },
         {
           "location": {
             "x": 1993.193080863105,
-            "y": 406.94197879020248
+            "y": 535.20045432475013
           },
           "nodeIndex": "qry_studentfil",
           "nodeLineageTag": "7c70468d-0b95-4c42-ac70-1552d8560d3b",
@@ -206,13 +206,13 @@
             "height": 72,
             "width": 234
           },
-          "zIndex": 16,
+          "zIndex": 15,
           "expandedHeight": 145
         },
         {
           "location": {
             "x": 576.9645531066343,
-            "y": 137.81713108254286
+            "y": 266.0756066170905
           },
           "nodeIndex": "TK_Frånvaro_Import",
           "nodeLineageTag": "23df52a4-204f-4dd9-94fd-3d853d12afd0",
@@ -220,33 +220,59 @@
             "height": 173.21706224058931,
             "width": 234
           },
-          "zIndex": 12
+          "zIndex": 11
         },
         {
           "location": {
             "x": 568.8096948788467,
-            "y": 484.80473501733366
+            "y": 613.0632105518813
           },
           "nodeIndex": "TK_Ref_Aktivitetstilldelning",
           "size": {
             "height": 176,
             "width": 234
           },
-          "zIndex": 17,
+          "zIndex": 16,
           "expandedHeight": 300
         },
         {
           "location": {
             "x": 901.19542182618738,
-            "y": 1230.0093574807595
+            "y": 1358.2678330153071
           },
           "nodeIndex": "Itopp_Historie",
           "size": {
             "height": 128,
             "width": 234
           },
-          "zIndex": 0,
+          "zIndex": 1,
           "expandedHeight": 224
+        },
+        {
+          "location": {
+            "x": 1966.2084840088323,
+            "y": 1010.9033336089394
+          },
+          "nodeIndex": "dim_Enhet",
+          "nodeLineageTag": "40e190bb-e36f-402b-9c51-eeaa0d29a55a",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 19
+        },
+        {
+          "location": {
+            "x": 2007.7175204987261,
+            "y": 650.5261072432379
+          },
+          "nodeIndex": "Source_MallvsVerklig_CL",
+          "nodeLineageTag": "9acb825e-a756-498b-9e9a-6b8e94dc40f4",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
         }
       ],
       "name": "Alla tabeller",

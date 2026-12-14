@@ -1,0 +1,47 @@
+table dim_Enhet
+	lineageTag: 40e190bb-e36f-402b-9c51-eeaa0d29a55a
+
+	column Enhet
+		dataType: int64
+		formatString: 0
+		lineageTag: ea81319a-f3aa-4269-90ee-187cf97993eb
+		summarizeBy: none
+		sourceColumn: Enhet
+
+		annotation SummarizationSetBy = Automatic
+
+	column Enhetsnamn
+		dataType: string
+		lineageTag: 03206a80-b627-4dbc-9560-7b08a8e3c25f
+		summarizeBy: none
+		sourceColumn: Enhetsnamn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Enhet_Visning
+		dataType: string
+		lineageTag: 139fc83e-aaeb-4e4f-8901-f315dd05c027
+		summarizeBy: none
+		sourceColumn: Enhet_Visning
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_Enhet = m
+		mode: import
+		source =
+				let
+				    Källa = #table(
+				        type table [Enhet = Int64.Type, Enhetsnamn = text],
+				        {
+				            {11, "DE Helsingborg"},
+				            {92, "CL Helsingborg"}
+				        }
+				    )
+				    , add_visning = Table.AddColumn(Källa, "Enhet_Visning", each Text.From([Enhet]) & " - " & [Enhetsnamn], type text)
+				in
+				    add_visning
+
+	annotation PBI_NavigationStepName = Navigering
+
+	annotation PBI_ResultType = Table
+

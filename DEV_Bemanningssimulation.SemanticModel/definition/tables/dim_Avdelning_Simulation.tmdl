@@ -19,7 +19,7 @@ table dim_Avdelning_Simulation
 				        {"FoF"},
 				        {"LBB"},
 				        {"Frys"},
-				        {"Övrigt"},{"LB"} 
+				        {"Övrigt"},{"LB"},{"ST"} 
 				    }
 				)
 				```

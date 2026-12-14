@@ -18,22 +18,6 @@ relationship 8710c3af-514a-930c-b26c-c24fba9da4d8
 	fromColumn: Itopp_Historie.activity_clean
 	toColumn: dim_activity.Activity_Clean
 
-relationship 5708fccb-b604-85f6-27da-7d53e874540e
-	fromColumn: VP_Frånvaroprognos.Avdelning_Sim
-	toColumn: dim_Avdelning_Simulation.Avdelning
-
-relationship 16f1b06a-afe1-8535-ca44-c4b024564efe
-	fromColumn: dim_activity.Aktivitet_Sim
-	toColumn: dim_Avdelning_Simulation.Avdelning
-
-relationship 6325c9fc-1fe2-ce6e-e03a-e72ddb40f3a5
-	fromColumn: dim_SC_avdelning.Avdelning_Sim
-	toColumn: dim_Avdelning_Simulation.Avdelning
-
-relationship 5b49e2b8-a3a4-3ed8-a068-766c296890c7
-	fromColumn: TK_Aktuell_Frånvaro.Avdelning_Sim
-	toColumn: dim_Avdelning_Simulation.Avdelning
-
 relationship ae13239b-b82f-4330-b565-c5cdc99f8ae6
 	joinOnDateBehavior: datePartOnly
 	fromColumn: TK_Frånvaro_Import.Datum
@@ -74,4 +58,36 @@ relationship d7c95b82-0ef8-fbcd-68a2-897840eb1b80
 relationship a85447f3-8352-e0dc-20f5-c70fa8e425a1
 	fromColumn: SC_bokning.Datum
 	toColumn: fxt_Calendar.Date
+
+relationship 8acd631c-5773-e93f-52be-00fb1d9dfcdb
+	fromColumn: TK_Aktivitetstilldelning.LE
+	toColumn: dim_Enhet.Enhet
+
+relationship e6c2bf0f-06b5-4f02-a26d-b9a6061d0dc3
+	fromColumn: TK_Aktuell_Frånvaro.Enhet
+	toColumn: dim_Enhet.Enhetsnamn
+
+relationship ba512ea4-47ee-400d-ba16-e0dce45c317e
+	fromColumn: Itopp_Alla_Arbetsmoment.LE
+	toColumn: dim_Enhet.Enhet
+
+relationship 5708fccb-b604-85f6-27da-7d53e874540e
+	fromColumn: VP_Frånvaroprognos.Avdelning_Sim
+	toColumn: dim_Avdelning_Simulation.Avdelning
+
+relationship 16f1b06a-afe1-8535-ca44-c4b024564efe
+	fromColumn: dim_activity.Aktivitet_Sim
+	toColumn: dim_Avdelning_Simulation.Avdelning
+
+relationship 6325c9fc-1fe2-ce6e-e03a-e72ddb40f3a5
+	fromColumn: dim_SC_avdelning.Avdelning_Sim
+	toColumn: dim_Avdelning_Simulation.Avdelning
+
+relationship 5b49e2b8-a3a4-3ed8-a068-766c296890c7
+	fromColumn: TK_Aktuell_Frånvaro.Avdelning_Sim
+	toColumn: dim_Avdelning_Simulation.Avdelning
+
+relationship eff9bc3e-5704-41b6-bec7-1703946a8a68
+	fromColumn: behovsmallar.LE
+	toColumn: dim_Enhet.Enhet
 
