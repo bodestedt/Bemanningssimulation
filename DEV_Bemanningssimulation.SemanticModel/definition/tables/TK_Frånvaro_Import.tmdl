@@ -85,6 +85,14 @@ table TK_Frånvaro_Import
 
 		annotation SummarizationSetBy = Automatic
 
+	column Enhet
+		dataType: string
+		lineageTag: c70e3b63-5408-4235-8a68-74e4c1fbc45f
+		summarizeBy: none
+		sourceColumn: Enhet
+
+		annotation SummarizationSetBy = Automatic
+
 	partition TK_Frånvaro_Import = m
 		mode: import
 		source = ```

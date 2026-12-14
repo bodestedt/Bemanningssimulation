@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';">
+  <title>Staffing dashboard — detailed data flow</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; padding: 20px; color: #ddd; background: #121314; font: 14px/1.5 "Segoe UI", sans-serif; }
+    main { max-width: 1200px; margin: auto; }
+    a { color: #70baff; }
+    nav { display: flex; flex-wrap: wrap; gap: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 10px; }
+    .box { border: 1px solid #52575b; border-radius: 6px; padding: 12px; background: #202122; overflow-wrap: anywhere; }
+    .box h3 { margin: 0 0 6px; }
+    .arrow { text-align: center; font-size: 23px; }
+    .path { font-family: Consolas, monospace; font-size: 0.9em; overflow-wrap: anywhere; }
+    .muted { color: #bbb; }
+    .accent { border-left: 4px solid #57a3f8; }
+    li { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Staffing dashboard — detailed data flow</h1>
+  <p class="muted">Current configuration · LE 92 activity import in progress · Sida 1 excluded · Based on project definitions, not a live refresh.</p>
+  <nav aria-label="Contents">
+    <a href="#sources">Sources and queries</a>
+    <a href="#model">Model</a>
+    <a href="#measures">Measures</a>
+    <a href="#pages">Report pages</a>
+    <a href="#le">LE considerations</a>
+  </nav>
+
+  <h2 id="sources">1. Sources → Power Query</h2>
+  <p>SharePoint paths below are relative to <span class="path">https://icacorp.sharepoint.com/sites/GRP-FlodesoptimeringHelsingborg/</span>.</p>
+  <div class="grid">
+    <section class="box">
+      <h3>TimeKey activity</h3>
+      <div class="path">Shared Documents/Robotkonto/TK/DE Helsingborg/TK_aktivitetsrapport/</div>
+      <p>Newest <b>Aktivitetsrapport_*.xlsx</b> → LE 16.</p>
+      <div class="path">Shared Documents/Robotkonto/TK/CL Helsingborg/TK_aktivitetsrapport_CL/</div>
+      <p>Newest <b>CL_*.xlsx</b> → LE 92. Both use table <b>ReportData</b>.</p>
+      <div class="arrow" aria-hidden="true">↓</div>
+      <b>TK_Aktivitetstilldelning</b>
+      <p class="muted">Imports and tags each unit separately, then appends the rows. Types fields, cleans activity names and classifies employment.</p>
+    </section>
+    <section class="box">
+      <h3>TimeKey reference</h3>
+      <div class="path">Shared Documents/TFO/Verktyg/Bemaningssimulation/ImportPS/</div>
+      <p>Newest file beginning <b>UTL</b>; otherwise the second-newest activity report.</p>
+      <div class="arrow" aria-hidden="true">↓</div>
+      <b>TK_Ref_Aktivitetstilldelning</b>
+      <p class="muted">Uses the first source week and maps its weekdays onto M_Calendar.</p>
+    </section>
+    <section class="box">
+      <h3>TimeKey absence</h3>
+      <div class="path">Shared Documents/TFO/Verktyg/Bemaningssimulation/ImportPS/Frånvaro*<br>or<br>Shared Documents/Robotkonto/TK/DE Helsingborg/TK_schemadata/GBA-data 1 (TK)*.xlsx</div>
+      <p>Chooses the newer manual or robot export.</p>
+      <div class="arrow" aria-hidden="true">↓</div>
+      <b>TK_Frånvaro_Import → TK_Aktuell_Frånvaro</b>
+      <p class="muted">The second query types fields and maps departments to simulation departments.</p>
+    </section>
+    <section class="box">
+      <h3>ITOPP activities</h3>
+      <div class="path">Shared Documents/Robotkonto/ITOPP/DE Helsingborg/Arbetsmoment/</div>
+      <p><b>Alla_Arbetsmoment*.csv</b> exports.</p>
+      <div class="arrow" aria-hidden="true">↓</div>
+      <b>Itopp_Alla_Arbetsmoment</b>: newest file.<br>
+      <b>Itopp_Historie</b>: newest file per date, with a three-week lookback.
+    </section>
+    <section class="box">
+      <h3>Demand templates</h3>
+      <div class="path">Shared Documents/PS/Gemensamt/03_Bemanning &amp; Kapacitet/Behovsmallar/<br>Mall vs. Verklig 1.5 Kolven (v36).xlsm</div>
+      <div class="arrow" aria-hidden="true">↓</div>
+      <b>Source_MallvsVerklig → fn_mallar → behovsmallar</b>
+      <p class="muted">Reads weekday sheets, unpivots activities and calculates hours.</p>
+    </section>
+    <section class="box">
+      <h3>Absence forecast</h3>
+      <div class="path">T:\Helsingborg\A\Logistik\02. Flödesoptimering\02.4 TFO\Ansvarsområden\Bemanningsplanering\Prognos\Veckoprognos\Veckoplanering\VECKOPLANERING 2026.xlsb</div>
+      <div class="arrow" aria-hidden="true">↓</div>
+      <b>Veckoplanering_Source → VP_Frånvaroprognos</b>
+      <p class="muted">Reads sheet “Prognos frånvaro”, reshapes department/day columns and derives dates.</p>
+    </section>
+    <section class="box">
+      <h3>SC bookings</h3>
+      <div class="path">Shared Documents/TFO/Verktyg/Bemaningssimulation/ImportPS/</div>
+      <p>Newest file beginning <b>SC_</b>; sheet <b>Shifts</b>.</p>
+      <div class="arrow" aria-hidden="true">↓</div>
+      <b>SC_bokning</b>
+      <p class="muted">Imports scheduled hours and assignment.</p>
+    </section>
+    <section class="box">
+      <h3>Mapping workbook</h3>
+      <div class="path">C:\Users\txo283\OneDrive - ICA\Flödesoptimering Helsingborg - Documents\TFO\Verktyg\Bemaningssimulation\Aktivitetsmapping_PS.xlsx</div>
+      <div class="arrow" aria-hidden="true">↓</div>
+      <b>dim_activity</b> ← sheet <b>aktiviteter</b><br>
+      <b>dim_SC_avdelning</b> ← sheet <b>Student</b>
+    </section>
+  </div>
+
+  <div class="arrow" aria-hidden="true">↓</div>
+  <h2 id="model">2. Semantic model</h2>
+  <div class="grid">
+    <section class="box"><h3>Activity</h3><b>dim_activity</b> connects activity assignments, reference assignments, demand templates and ITOPP using cleaned activity names.</section>
+    <section class="box"><h3>Simulation department</h3><b>dim_Avdelning_Simulation</b> contains FoF, LBB, Frys, Övrigt and LB. It connects activity and SC mappings, forecast and current absence.</section>
+    <section class="box"><h3>Calendar</h3><b>fxt_Calendar</b> relates dates across the main tables. <b>M_Calendar</b> supplies dates to demand and reference queries by weekday.</section>
+    <section class="box"><h3>SC mapping</h3><b>SC_bokning[Uppdrag]</b> connects to <b>dim_SC_avdelning[Avdelning_SC]</b>; the mapping also supplies the simulation factor.</section>
+  </div>
+
+  <div class="arrow" aria-hidden="true">↓</div>
+  <h2 id="measures">3. Measures → results</h2>
+  <div class="grid">
+    <section class="box"><h3>Demand</h3>Template hours + reference hours for UTL → <b>fx_behovTim_totalt</b>.</section>
+    <section class="box"><h3>Planning</h3>Relevant ICA planned hours + UTL planned hours → <b>fx_planTim_behov&amp;utl</b>.</section>
+    <section class="box"><h3>Absence</h3>Forecast − actual unplanned absence → <b>fx_frnvDiff_ICA_prgn-utfall</b>. Unplanned codes: 2, 12, 13, 16.</section>
+    <section class="box"><h3>ITOPP &amp; SC</h3>Relevant current ITOPP hours are divided by 4; SC scheduled hours are multiplied by the mapping factor.</section>
+  </div>
+  <div class="arrow" aria-hidden="true">↓</div>
+  <section class="box accent">
+    <h3>Simulation</h3>
+    <b>SC in TK:</b> plan − demand + forecast − unplanned absence + relevant ITOPP.<br>
+    <b>SC in file:</b> the same components + effective SC booking hours.
+  </section>
+
+  <h2 id="pages">4. Report pages</h2>
+  <div class="grid">
+    <section class="box"><h3>Inställningar</h3>Settings and source information</section>
+    <section class="box"><h3>Indata</h3>Inputs and supporting measures</section>
+    <section class="box accent"><h3>Simulation</h3>Staffing simulation</section>
+    <section class="box"><h3>Behov vs Utfall</h3>Demand compared with historical ITOPP</section>
+  </div>
+
+  <h2 id="le">Important for LE 92</h2>
+  <ul>
+    <li><b>TK_Aktivitetstilldelning</b> now tags LE 16 and LE 92. The two ITOPP tables also expose an <b>LE</b> column; the other main import tables do not currently expose one.</li>
+    <li>The current relationships do not include an LE dimension or LE key. Adding columns alone will not make a shared LE filter work.</li>
+    <li>The synchronized <b>LE (TimeKey aktivitet)</b> selector filters the activity table only; it does not filter demand, absence or ITOPP.</li>
+    <li>Until LE filtering and the remaining LE 92 sources are integrated, existing dashboard totals can mix LE 92 activity with LE 16 demand and absence.</li>
+    <li>The current ITOPP query creates synthetic missing-date rows with <b>LE = 11</b>; their treatment needs review when adding another unit.</li>
+    <li>Locations, department mappings and some date logic are currently tied to the existing setup. The forecast query explicitly assigns year <b>2026</b>.</li>
+  </ul>
+</main>
+</body>
+</html>

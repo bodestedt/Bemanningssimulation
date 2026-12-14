@@ -87,6 +87,14 @@ table TK_Aktuell_Frånvaro
 
 		annotation SummarizationSetBy = Automatic
 
+	column Enhet
+		dataType: string
+		lineageTag: d4f723e6-601b-465d-9cbd-868a783e0774
+		summarizeBy: none
+		sourceColumn: Enhet
+
+		annotation SummarizationSetBy = Automatic
+
 	partition TK_Aktuell_Frånvaro = m
 		mode: import
 		source =

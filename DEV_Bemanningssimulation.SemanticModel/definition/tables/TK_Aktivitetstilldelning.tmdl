@@ -142,20 +142,31 @@ table TK_Aktivitetstilldelning
 
 		annotation SummarizationSetBy = Automatic
 
+	column LE
+		dataType: int64
+		formatString: 0
+		lineageTag: f52f916a-651c-4453-96a1-f62d8edbd215
+		summarizeBy: none
+		sourceColumn: LE
+
+		annotation SummarizationSetBy = Automatic
+
 	partition TK_Aktivitetstilldelning = m
 		mode: import
 		source =
 				let
 				    Källa = SharePoint.Files("https://icacorp.sharepoint.com/sites/GRP-FlodesoptimeringHelsingborg/", [ApiVersion = 15]),
-				    FilterFolder = Table.SelectRows(Källa, each Text.Contains([Folder Path], "/Shared Documents/Robotkonto/TK/DE Helsingborg/TK_aktivitetsrapport/")),
-				    FilterName = Table.SelectRows(FilterFolder, each Text.Contains([Name], "Aktivitetsrapport_")),
-				    FilterType = Table.SelectRows(FilterName, each [Extension] = ".xlsx"),
-				    SortNewest = Table.Sort(FilterType, {{"Date modified", Order.Descending}}),
-				    NewestOnly = Table.FirstN(SortNewest, 1),
-				    FileCreatedDate = NewestOnly{0}[Date created],
-				    FileModifiedDate = NewestOnly{0}[Date modified],
-				    FileName = NewestOnly{0}[Name],
-				    FileBinary = NewestOnly{0}[Content],
+				    FilterDE = Table.SelectRows(Källa, each Text.Contains([Folder Path], "/Shared Documents/Robotkonto/TK/DE Helsingborg/TK_aktivitetsrapport/") and Text.Contains([Name], "Aktivitetsrapport_") and [Extension] = ".xlsx"),
+				    FilterCL = Table.SelectRows(Källa, each Text.Contains([Folder Path], "/Shared Documents/Robotkonto/TK/CL Helsingborg/TK_aktivitetsrapport_CL/") and Text.StartsWith([Name], "CL_") and [Extension] = ".xlsx"),
+				    LatestDE = Table.FirstN(Table.Sort(FilterDE, {{"Date modified", Order.Descending}}), 1),
+				    LatestCL = Table.FirstN(Table.Sort(FilterCL, {{"Date modified", Order.Descending}}), 1),
+				    FileDE = if Table.IsEmpty(LatestDE) then error "No LE 16 TimeKey activity export found." else LatestDE{0},
+				    FileCL = if Table.IsEmpty(LatestCL) then error "No LE 92 TimeKey activity export found." else LatestCL{0},
+				    ImportFile = (file as record, le as number) as table =>
+				    let
+				    FileModifiedDate = file[Date modified],
+				    FileName = file[Name],
+				    FileBinary = file[Content],
 				    ExcelData = Excel.Workbook(FileBinary, null, true),
 				    ReportData_Table = ExcelData{[Item="ReportData",Kind="Table"]}[Data],
 				    tk_aktivitetstilldelning = Table.TransformColumnTypes(ReportData_Table,{{"Datum", type date}, {"Anställningsnummer", Int64.Type}, {"Aktivitetstilldelning: namn", type text}, {"Aktivitetstilldelning: startklockslag", type text}, {"Aktivitetstilldelning: slutklockslag", type text}, {"Aktivitetstilldelning: bruttolängd", type number}, {"Aktivitetstilldelning: nettolängd", type number}, {"Närvaroprofil: nummer", Int64.Type}})
@@ -167,9 +178,13 @@ table TK_Aktivitetstilldelning
 				    , add_Konsult = Table.AddColumn(Add_Fil_o_Datum, "Konsult", each [Anställningsnummer]>=78000 and [Anställningsnummer]<79000, Logical.Type)
 				    , add_anställingsform = Table.AddColumn(add_Konsult, "Anställningsform", each if [Konsult] then "Konsult" else "ICA")
 				    , rem_Konsult = Table.RemoveColumns(add_anställingsform, {"Konsult"}),
-				    #"Omdöpta kolumner" = Table.RenameColumns(rem_Konsult,{{"Startklockslag", "Starttid"}})
+				    #"Omdöpta kolumner" = Table.RenameColumns(rem_Konsult,{{"Startklockslag", "Starttid"}}),
+				    AddLE = Table.AddColumn(#"Omdöpta kolumner", "LE", each le, Int64.Type)
+				    in
+				    AddLE,
+				    Combined = Table.Combine({ImportFile(FileDE, 16), ImportFile(FileCL, 92)})
 				in
-				    #"Omdöpta kolumner"
+				    Combined
 
 	annotation PBI_NavigationStepName = Navigering
 
